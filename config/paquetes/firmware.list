@@ -1,0 +1,10 @@
+# Wifi, red y graficas habituales hacia 2008
+firmware-linux-free
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-amd-graphics
+intel-microcode
+amd64-microcode

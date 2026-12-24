@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Aplicaciones
+Comment=Buscar y abrir programas
+Exec=rofi -show drun
+Icon=miso
+NoDisplay=true

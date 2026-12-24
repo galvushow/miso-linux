@@ -1,0 +1,37 @@
+# Arranque y sistema
+linux-image-amd64
+live-boot
+live-boot-initramfs-tools
+systemd-sysv
+libpam-systemd
+dbus
+dbus-user-session
+polkitd
+udisks2
+sudo
+locales
+console-setup
+keyboard-configuration
+tzdata
+ca-certificates
+# Red y hora
+network-manager
+wpasupplicant
+systemd-timesyncd
+# Memoria comprimida: se nota mucho con 1 o 2 GB de RAM
+zram-tools
+# Para crear el espacio de guardado en el USB
+fdisk
+e2fsprogs
+# Arranque comprimido: se lee mas rapido
+zstd
+# Arranque del sistema instalado, en BIOS y en UEFI
+grub2-common
+grub-pc-bin
+grub-efi-amd64-bin
+efibootmgr
+os-prober
+dosfstools
+ntfs-3g
+# Arreglos de seguridad automaticos
+unattended-upgrades

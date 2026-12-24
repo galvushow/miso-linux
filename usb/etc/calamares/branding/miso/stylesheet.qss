@@ -1,0 +1,17 @@
+QWidget { background-color: #111826; color: #e8eef7; font-family: "Inter"; }
+QLineEdit, QComboBox, QListView, QTreeView, QTextEdit, QPlainTextEdit, QAbstractItemView { background-color: #1a2336; color: #e8eef7; border: 1px solid #2b3a55; border-radius: 4px; }
+QLineEdit, QComboBox { padding: 4px; }
+QLineEdit:focus, QComboBox:focus { border-color: #2f6fb2; }
+QAbstractItemView::item:selected { background-color: #2f6fb2; color: #ffffff; }
+QPushButton { background-color: #22304a; color: #e8eef7; border: 1px solid #2b3a55; border-radius: 5px; padding: 7px 16px; }
+QPushButton:hover { background-color: #2f6fb2; }
+QPushButton:disabled { color: #5b6a82; background-color: #161e2e; }
+QProgressBar { background-color: #1a2336; border: none; border-radius: 4px; text-align: center; }
+QProgressBar::chunk { background-color: #2f6fb2; border-radius: 4px; }
+QToolTip { background-color: #1a2336; color: #e8eef7; border: 1px solid #2f6fb2; }
+QRadioButton::indicator, QCheckBox::indicator { width: 14px; height: 14px; border: 2px solid #8fa3bf; background-color: #1a2336; }
+QRadioButton::indicator { border-radius: 9px; }
+QCheckBox::indicator { border-radius: 4px; }
+QRadioButton::indicator:checked, QCheckBox::indicator:checked { background-color: #4f9be8; border-color: #e8eef7; }
+/* Calamares escribe esta leyenda siempre en negro */
+PartitionLabelsView { background-color: #c3d0e2; }

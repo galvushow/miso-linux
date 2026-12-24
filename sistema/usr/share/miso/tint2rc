@@ -1,0 +1,64 @@
+# Fondos: 1 panel, 2 ventana activa, 3 aviso
+rounded = 0
+border_width = 0
+background_color = #0f1521 100
+rounded = 6
+border_width = 0
+background_color = #2f6fb0 60
+rounded = 6
+border_width = 0
+background_color = #b04a2f 80
+
+panel_items = LTSBCP
+panel_size = 100% 44
+panel_position = bottom center horizontal
+panel_background_id = 1
+panel_padding = 8 5 8
+panel_layer = top
+strut_policy = follow_size
+wm_menu = 0
+
+launcher_padding = 4 2 8
+launcher_icon_size = 30
+launcher_icon_theme = Papirus-Dark
+launcher_item_app = /usr/share/applications/miso-menu.desktop
+launcher_item_app = /usr/share/applications/firefox-esr.desktop
+launcher_item_app = /usr/share/applications/pcmanfm.desktop
+launcher_item_app = /usr/share/applications/lxterminal.desktop
+
+taskbar_mode = single_desktop
+taskbar_padding = 4 0 4
+task_text = 1
+task_icon = 1
+task_centered = 0
+task_maximum_size = 190 34
+task_padding = 8 3 6
+task_font = Inter 10
+task_font_color = #d5deeb 100
+task_active_background_id = 2
+task_urgent_background_id = 3
+mouse_left = toggle_iconify
+mouse_middle = close
+
+systray_padding = 8 4 8
+systray_icon_size = 20
+
+time1_format = %H:%M
+time2_format = %d %b
+time1_font = Inter Bold 10
+time2_font = Inter 8
+clock_font_color = #e8eef7 100
+clock_padding = 8 0
+
+battery_tooltip = 1
+bat1_font = Inter 9
+battery_font_color = #d5deeb 100
+battery_padding = 6 0
+battery_low_status = 10
+
+button = new
+button_icon = system-shutdown
+button_tooltip = Apagar o reiniciar
+button_lclick_command = miso-salir
+button_max_icon_size = 22
+button_padding = 6 4

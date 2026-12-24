@@ -1,0 +1,20 @@
+#!/bin/bash
+# Busca e instala actualizaciones, en una ventana de terminal
+[ "${1:-}" = --ventana ] || exec lxterminal --title="Actualizar MiSO" --command="miso-actualizar --ventana"
+fin() { echo; read -rp "Pulsa Enter para cerrar. "; exit "$1"; }
+if [ -e /run/live/medium ]; then
+    echo "Estás usando MiSO desde el USB. Instálalo en el computador para poder actualizarlo."; fin 0
+fi
+echo "Buscando actualizaciones. Puede pedirte tu clave (al escribirla no se ve)."; echo
+sudo apt-get update -q || { echo; echo "No se pudo buscar. ¿Hay internet?"; fin 1; }
+opciones=(-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+lista="$(apt-get -s full-upgrade | sed -n 's/^Inst \([^ ]*\).*/\1/p')"; echo
+[ -n "$lista" ] || { echo "MiSO ya está al día."; fin 0; }
+n="$(wc -l <<<"$lista")"; [ "$n" = 1 ] && echo "Hay una actualización:" || echo "Hay $n actualizaciones:"; column -c 78 <<<"$lista" 2>/dev/null || echo "$lista"; echo
+read -rp "¿Instalarlas ahora? [S/n] " r; [[ ! "$r" =~ ^[nN] ]] || exit 0
+sudo DEBIAN_FRONTEND=noninteractive apt-get -y "${opciones[@]}" full-upgrade || { echo; echo "Algo falló. No se ha perdido nada: vuelve a intentarlo."; fin 1; }
+sudo apt-get -y autoremove >/dev/null; sudo apt-get clean
+echo; echo "Listo: MiSO está al día."
+nuevo="$(ls /boot/vmlinuz-* | sort -V | tail -1)"
+[ "$nuevo" = "/boot/vmlinuz-$(uname -r)" ] || echo "Reinicia el computador para terminar."
+fin 0

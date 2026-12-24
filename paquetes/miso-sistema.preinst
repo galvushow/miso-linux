@@ -1,0 +1,4 @@
+#!/bin/sh
+# El nombre del sistema es nuestro: que una actualizacion de Debian no lo cambie
+set -e
+dpkg-divert --package miso-sistema --add --rename --divert /usr/lib/os-release.debian /usr/lib/os-release

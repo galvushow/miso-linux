@@ -1,0 +1,4 @@
+// Los arreglos de seguridad de Debian se instalan solos, una vez al dia
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";

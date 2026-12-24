@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Guardar en este USB
+Comment=Conservar archivos, ajustes y programas al apagar
+Exec=miso-guardar
+Icon=drive-removable-media-usb
+Categories=Settings;
+Keywords=persistencia;guardar;usb;

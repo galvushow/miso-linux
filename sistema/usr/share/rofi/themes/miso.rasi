@@ -1,0 +1,22 @@
+/* Buscador de aplicaciones y menu de apagado */
+* {
+    background-color: transparent;
+    text-color: #d5deeb;
+}
+window {
+    width: 520px;
+    background-color: #0f1521;
+    border: 1px;
+    border-color: #2f6fb0;
+    padding: 14px;
+}
+mainbox { spacing: 12px; }
+inputbar { spacing: 10px; padding: 10px 12px; background-color: #182338; border-radius: 8px; children: [ prompt, entry ]; }
+prompt { text-color: #5aa9f0; }
+entry { placeholder: "Escribe para buscar"; placeholder-color: #56627a; cursor: text; }
+listview { lines: 8; scrollbar: false; spacing: 2px; fixed-height: false; }
+element { padding: 8px 10px; spacing: 12px; border-radius: 6px; }
+element selected { background-color: #2f6fb0; }
+element-icon { size: 24px; vertical-align: 0.5; }
+element-text { vertical-align: 0.5; }
+element-text selected { text-color: #ffffff; }

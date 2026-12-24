@@ -1,0 +1,27 @@
+---
+componentName: miso
+welcomeStyleCalamares: false
+welcomeExpandingLogo: false
+windowExpanding: normal
+windowSize: 860px,600px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+    productName: "@NOMBRE@"
+    shortProductName: "MiSO"
+    version: "@VERSION@"
+    shortVersion: "@VERSION@"
+    versionedName: "@NOMBRE@ @VERSION@"
+    shortVersionedName: "MiSO @VERSION@"
+    bootloaderEntryName: "MiSO"
+images:
+    productLogo: "logo.png"
+    productIcon: "logo.png"
+style:
+    SidebarBackground: "#0d111c"
+    SidebarText: "#8fa3bf"
+    SidebarTextCurrent: "#ffffff"
+    SidebarBackgroundCurrent: "#2f6fb2"
+slideshow: [ "instalando.png" ]
+slideshowAPI: 1

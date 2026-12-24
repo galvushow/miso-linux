@@ -1,0 +1,7 @@
+# De aqui llegan las versiones nuevas de MiSO. Solo se acepta lo firmado con su llave
+Types: deb
+URIs: https://galvushow.github.io/miso-linux
+Suites: estable
+Components: main
+Architectures: amd64
+Signed-By: /usr/share/keyrings/miso.gpg

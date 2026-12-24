@@ -1,0 +1,24 @@
+#!/bin/bash
+# Pregunta si el USB debe recordar los cambios. Con --ofrecer calla si no procede.
+ver="$(sudo -n miso-guardar-crear --ver 2>/dev/null)"
+[ "${1:-}" != --ofrecer ] || case "$ver" in libre*) ;; *) exit 0 ;; esac
+dice() { rofi -e "$1" -theme-str 'window {width: 520px;}'; }
+case "$ver" in
+    activo) dice "Este USB ya guarda tus archivos, ajustes y programas."; exit ;;
+    reiniciar) dice "El USB ya está preparado. Reinicia para que empiece a guardar."; exit ;;
+    libre*) mb="${ver#libre }" ;;
+    *) dice "No se puede guardar aquí: ${ver#no }."; exit 1 ;;
+esac
+gb="$(( mb / 1024 )),$(( mb % 1024 * 10 / 1024 ))"
+op="$(printf 'Sí, guardar en este USB\0icon\037document-save\nAhora no\0icon\037window-close\n' | rofi -dmenu -i -no-custom -p 'Guardar' \
+    -mesg "Ahora mismo, al apagar se pierde todo lo que hagas. Hay $gb GB libres en este USB para guardar tus archivos, ajustes y programas. No va cifrado: quien tenga el USB podrá leerlo." \
+    -theme-str 'window {width: 560px;} listview {lines: 2;} entry {enabled: false;}')"
+[[ "$op" == Sí* ]] || exit 0
+rofi -e "Preparando el USB. No lo saques..." & espera=$!
+sal="$(sudo -n miso-guardar-crear --crear 2>&1)"; r=$?
+kill "$espera" 2>/dev/null; wait "$espera" 2>/dev/null
+[ $r = 0 ] || { dice "No se pudo preparar el USB: ${sal#no }"; exit 1; }
+op="$(printf 'Reiniciar ahora\0icon\037system-reboot\nMás tarde\0icon\037window-close\n' | rofi -dmenu -i -no-custom -p 'Listo' \
+    -mesg "El USB ya puede guardar. Empieza a hacerlo después de reiniciar; lo que hayas hecho hasta ahora no se conserva." \
+    -theme-str 'window {width: 560px;} listview {lines: 2;} entry {enabled: false;}')"
+[[ "$op" != Reiniciar* ]] || systemctl reboot

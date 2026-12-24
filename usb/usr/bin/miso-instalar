@@ -1,0 +1,8 @@
+#!/bin/bash
+# Abre el instalador en el disco duro
+[ "$(id -u)" = 0 ] || exec sudo -n env DISPLAY="$DISPLAY" XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}" LANG="$LANG" miso-instalar
+# El fstab de la version USB confunde al que reparte los discos
+[ ! -e /etc/fstab ] || mv /etc/fstab /etc/fstab.usb
+trap '[ ! -e /etc/fstab.usb ] || mv /etc/fstab.usb /etc/fstab' EXIT
+# Con el tema oscuro de GTK: si no, parte del texto sale negro sobre negro
+QT_QPA_PLATFORMTHEME=gtk3 GTK_THEME=Adwaita:dark calamares

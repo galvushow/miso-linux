@@ -1,0 +1,5 @@
+# Solo en la version USB: el sistema instalado no los lleva
+calamares
+rsync
+squashfs-tools
+qt6-gtk-platformtheme

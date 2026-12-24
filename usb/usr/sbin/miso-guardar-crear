@@ -1,0 +1,75 @@
+#!/bin/bash
+# Crea en el espacio libre del USB la particion donde se guardan los cambios.
+#   --ver    solo mira: escribe "activo", "reiniciar", "libre <MB>" o "no <motivo>"
+#   --crear  la crea. Nunca toca las particiones que ya existen.
+set -euo pipefail
+export LC_ALL=C PATH=/usr/sbin:/usr/bin:/sbin:/bin
+ETIQUETA=MISO-DATOS
+no() { echo "no $*"; exit "$SALIR"; }
+SALIR=0; [ "${1:-}" = --crear ] && SALIR=1
+[ "$(id -u)" = 0 ] || { echo "no hace falta ser administrador"; exit 1; }
+
+if findmnt -rno TARGET | grep -q '^/run/live/persistence/'; then echo activo; exit 0; fi
+
+parte="$(findmnt -nro SOURCE /run/live/medium || true)"
+[ -b "$parte" ] || no "el sistema no esta funcionando desde un USB"
+[ "$(lsblk -dnro TYPE "$parte")" = part ] || no "esto no es un USB, o no se grabo en modo imagen DD"
+disco="/dev/$(lsblk -dnro PKNAME "$parte")"
+[ "$(lsblk -dnro TYPE "$disco")" = disk ] || no "no reconozco el disco"
+[ "$(lsblk -dnro RO "$disco")" = 0 ] || no "el USB esta protegido contra escritura"
+[ "$(lsblk -dnro FSTYPE,LABEL "$parte")" = "iso9660 MISO_LINUX" ] || no "el USB no se grabo en modo imagen DD"
+
+# El USB recien grabado tiene dos particiones; la tercera solo puede ser la nuestra
+mapfile -t P < <(sfdisk -d "$disco" | sed -n 's/^\/dev.*start= *\([0-9]*\), size= *\([0-9]*\),.*/\1 \2/p')
+OTRAS="el USB ya tiene otras particiones y no las voy a tocar"
+[ "${#P[@]}" = 2 ] || [ "${#P[@]}" = 3 ] || no "$OTRAS"
+case "$disco" in *[0-9]) nueva="${disco}p3" ;; *) nueva="${disco}3" ;; esac
+fin=0
+for p in "${P[@]:0:2}"; do e=$(( ${p% *} + ${p#* } )); [ "$e" -le "$fin" ] || fin=$e; done
+sectores="$(blockdev --getsz "$disco")"
+inicio=$(( (fin + 2047) / 2048 * 2048 ))
+tam=$(( (sectores - inicio) / 2048 * 2048 ))
+[ "$tam" -ge $(( 1024 * 2048 )) ] || no "queda menos de 1 GB libre en el USB"
+
+falta_particion=1
+if [ "${#P[@]}" = 3 ]; then
+    # Puede ser la nuestra, ya lista o a medias por un corte. Ante la duda, no se toca
+    [ "${P[2]}" = "$inicio $tam" ] && [ -b "$nueva" ] || no "$OTRAS"
+    tipo="$(blkid -p -o value -s TYPE "$nueva" || true)"
+    if [ "$tipo" = ext4 ] && [ "$(blkid -p -o value -s LABEL "$nueva")" = "$ETIQUETA" ]; then
+        m="$(mktemp -d)"; mount -o ro "$nueva" "$m" || no "$OTRAS"
+        conf=0; [ ! -s "$m/persistence.conf" ] || conf=1
+        cosas="$(ls -A "$m" | grep -vxE 'lost\+found|persistence.conf' || true)"
+        umount "$m"; rmdir "$m"
+        [ "$conf" = 0 ] || { echo reiniciar; exit 0; }
+        [ -z "$cosas" ] || no "$OTRAS"
+    elif [ -n "$tipo$(blkid -p -o value -s PTTYPE "$nueva" || true)" ] || ! head -c 1M "$nueva" | cmp -s - <(head -c 1M /dev/zero); then
+        no "$OTRAS"
+    fi
+    falta_particion=0
+fi
+
+case "${1:-}" in
+    --ver) echo "libre $(( tam / 2048 ))"; exit 0 ;;
+    --crear) ;;
+    *) echo "uso: miso-guardar-crear --ver | --crear"; exit 1 ;;
+esac
+
+if [ "$falta_particion" = 1 ]; then
+    # Restos de lo que hubiera antes en ese hueco no deben confundirse con datos
+    dd if=/dev/zero of="$disco" bs=1M seek=$(( inicio / 2048 )) count=1 conv=notrunc,fsync status=none
+    echo "$inicio,$tam,L" | sfdisk --quiet --append --force --no-reread --no-tell-kernel "$disco"
+    partx --add --nr 3 "$disco" 2>/dev/null || partx --update --nr 3 "$disco"
+    udevadm settle
+fi
+[ -b "$nueva" ] || no "no aparece la particion nueva"
+# Ultima comprobacion antes de dar formato: es exactamente el hueco calculado
+S=/sys/class/block/${nueva##*/}
+[ "$(cat "$S/start") $(cat "$S/size")" = "$inicio $tam" ] || no "la particion nueva no esta donde deberia"
+mkfs.ext4 -q -F -L "$ETIQUETA" -m 1 "$nueva"
+m="$(mktemp -d)"
+mount -o noatime "$nueva" "$m"
+echo "/ union" > "$m/persistence.conf"
+umount "$m"; rmdir "$m"
+sync
+echo listo

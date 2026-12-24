@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Actualizar MiSO
+Comment=Buscar e instalar actualizaciones
+Exec=miso-actualizar
+Icon=system-software-update
+Categories=System;
+Keywords=update;upgrade;novedades;version;

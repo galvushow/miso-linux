@@ -1,0 +1,15 @@
+#!/bin/bash
+# Al arrancar desde el USB: instalar, guardar en el USB o solo probar
+ver="$(sudo -n miso-guardar-crear --ver 2>/dev/null)"
+[ "$ver" != activo ] || exit 0
+op="$({
+    printf 'Instalar en este computador\0icon\037drive-harddisk\n'
+    case "$ver" in libre*) printf 'Guardar mis cosas en este USB\0icon\037drive-removable-media-usb\n' ;; esac
+    printf 'Solo probar\0icon\037applications-other\n'
+} | rofi -dmenu -i -no-custom -p 'MiSO Linux' \
+    -mesg "Estás probando MiSO sin instalar nada: al apagar se pierde lo que hagas. ¿Qué quieres hacer?" \
+    -theme-str 'window {width: 560px;} listview {lines: 3;} entry {enabled: false;}')"
+case "$op" in
+    Instalar*) exec miso-instalar ;;
+    Guardar*) exec miso-guardar ;;
+esac

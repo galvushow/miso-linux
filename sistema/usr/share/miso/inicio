@@ -1,0 +1,10 @@
+# Lo que arranca con el escritorio
+xdg-user-dirs-update
+pcmanfm --desktop --profile default &
+if [ -e "$HOME/.config/tint2/tint2rc" ]; then tint2 & else tint2 -c /usr/share/miso/tint2rc & fi
+nm-applet &
+pasystray --notify=none &
+lxpolkit &
+dunst &
+# Solo existe en la version USB
+if command -v miso-bienvenida >/dev/null; then (sleep 4; miso-bienvenida) & fi

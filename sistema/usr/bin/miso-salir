@@ -1,0 +1,10 @@
+#!/bin/sh
+# Menu para apagar, reiniciar o cerrar la sesion
+op=$(printf 'Apagar\0icon\037system-shutdown\nReiniciar\0icon\037system-reboot\nSuspender\0icon\037system-suspend\nCerrar sesión\0icon\037system-log-out\n' |
+    rofi -dmenu -i -p 'Salir' -no-custom -theme-str 'window {width: 300px;} listview {lines: 4;}') || exit 0
+case "$op" in
+    Apagar) systemctl poweroff ;;
+    Reiniciar) systemctl reboot ;;
+    Suspender) systemctl suspend ;;
+    'Cerrar sesión') openbox --exit ;;
+esac

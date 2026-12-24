@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar MiSO
+Comment=Instalar MiSO en el disco duro de este computador
+Exec=miso-instalar
+Icon=miso
+Categories=System;
+Keywords=instalar;disco;install;

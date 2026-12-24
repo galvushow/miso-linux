@@ -1,0 +1,20 @@
+#!/bin/bash
+# Capturas de pantalla: miso-captura [pantalla|zona|espera]. Sin nada, pregunta
+que="${1:-}"
+if [ -z "$que" ]; then
+    op=$(printf 'Toda la pantalla\0icon\037video-display\nUna parte\0icon\037edit-select-all\nToda, en 5 segundos\0icon\037clock\n' |
+        rofi -dmenu -i -p 'Captura' -no-custom -theme-str 'window {width: 340px;} listview {lines: 3;}') || exit 0
+    case "$op" in 'Una parte') que=zona ;; Toda,*) que=espera ;; *) que=pantalla ;; esac
+fi
+dir="$(xdg-user-dir PICTURES 2>/dev/null)"; [ -n "$dir" ] && [ "$dir" != "$HOME" ] || dir="$HOME/Imágenes"
+mkdir -p "$dir"; f="$dir/Captura $(date '+%Y-%m-%d %H.%M.%S').png"
+aviso() { dunstify -a MiSO -i camera-photo -r 7302 "$@"; }
+case "$que" in
+    pantalla) sleep 0.3; scrot -z "$f" ;;
+    espera) sleep 5; scrot -z "$f" ;;
+    zona) aviso -t 2500 "Arrastra para marcar la parte que quieres" "Esc para cancelar"; sleep 0.3; scrot -z -s "$f" 2>/dev/null ;;
+    *) echo "Uso: miso-captura [pantalla|zona|espera]" >&2; exit 2 ;;
+esac
+[ -s "$f" ] || { dunstify -C 7302; exit 0; }
+xclip -selection clipboard -t image/png -i "$f"
+[ "$(aviso -t 6000 -A default,Ver "Captura guardada en ${dir##*/}" "También puedes pegarla. Haz clic aquí para verla.")" != default ] || xdg-open "$f"

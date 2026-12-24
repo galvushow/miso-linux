@@ -11,6 +11,15 @@ if [ "$1" = configure ]; then
         done
         [ -z "$falta" ] || locale-gen || true
     fi
+    # La red la lleva NetworkManager. La de systemd viene encendida sin nada que hacer, y
+    # esperarla frena dos minutos a lo que necesita red
+    if [ -e /usr/lib/systemd/system/NetworkManager.service ] && ! ls /etc/systemd/network/*.network >/dev/null 2>&1; then
+        systemctl disable systemd-networkd.service systemd-networkd-wait-online.service 2>/dev/null || true
+        if [ -d /run/systemd/system ]; then
+            systemctl stop systemd-networkd.socket systemd-networkd.service 2>/dev/null || true
+            systemctl reset-failed systemd-networkd-wait-online.service 2>/dev/null || true
+        fi
+    fi
     # Ya esta al dia: fuera el aviso
     rm -f /run/miso/nueva
     if [ -d /run/systemd/system ]; then

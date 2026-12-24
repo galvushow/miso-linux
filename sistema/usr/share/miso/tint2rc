@@ -25,6 +25,7 @@ launcher_item_app = /usr/share/applications/miso-menu.desktop
 launcher_item_app = /usr/share/applications/firefox-esr.desktop
 launcher_item_app = /usr/share/applications/pcmanfm.desktop
 launcher_item_app = /usr/share/applications/lxterminal.desktop
+launcher_item_app = /usr/share/applications/miso-tienda.desktop
 
 taskbar_mode = single_desktop
 taskbar_padding = 4 0 4

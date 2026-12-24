@@ -1,0 +1,33 @@
+#!/usr/bin/python3 -I
+"""Lo unico de la tienda que se ejecuta como administrador: miso-tienda-apt instalar|quitar ID
+Solo acepta programas del catalogo. Escribe el avance que da apt, para la ventana."""
+import glob, json, os, subprocess, sys, time
+
+def fin(texto): print("error:" + texto, flush=True); sys.exit(1)
+if len(sys.argv) != 3 or sys.argv[1] not in ("instalar", "quitar"): fin("orden desconocida")
+cat = {p["id"]: p for p in json.load(open("/usr/share/miso/tienda.json", encoding="utf-8"))["programas"]}
+if sys.argv[2] not in cat: fin("ese programa no está en la tienda")
+paquetes = cat[sys.argv[2]]["paquetes"]
+amb = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C.UTF-8", "DEBIAN_FRONTEND": "noninteractive", "HOME": "/root"}
+base = ["apt-get", "-y", "-q", "-o", "DPkg::Lock::Timeout=300", "-o", "APT::Status-Fd=1", "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold"]
+def apt(*a): return subprocess.run([*base, *a], env=amb, stdin=subprocess.DEVNULL, stderr=subprocess.STDOUT).returncode
+
+if sys.argv[1] == "instalar":
+    listas = glob.glob("/var/lib/apt/lists/*_Packages*")
+    if not listas or time.time() - max(map(os.path.getmtime, listas)) > 86400:
+        print("fase:Buscando la versión más nueva", flush=True); apt("update")
+    orden = ["install", "--no-install-recommends", *paquetes]
+    r = apt(*orden)
+    # Si el archivo ya no esta en el servidor, la lista era vieja
+    if r: print("fase:Volviendo a intentar", flush=True); r = apt("update") or apt(*orden)
+    if r: fin("No se pudo instalar. Revisa que haya internet y espacio en el disco.")
+    apt("clean")
+else:
+    puestos = [p for p in paquetes if subprocess.run(["dpkg-query", "-W", "-f", "${db:Status-Status}", p], env=amb, capture_output=True, text=True).stdout == "installed"]
+    # Antes de tocar nada, que no se lleve por delante el propio MiSO
+    plan = subprocess.run(["apt-get", "-s", "remove", *puestos], env=amb, capture_output=True, text=True)
+    fuera = {l.split()[1] for l in plan.stdout.splitlines() if l.startswith("Remv ")}
+    if plan.returncode or fuera & {"miso-sistema", "miso-usb", "openbox", "lightdm"}: fin("MiSO necesita ese programa para funcionar.")
+    if apt("remove", *puestos): fin("No se pudo quitar.")
+    apt("autoremove")
+print("listo", flush=True)

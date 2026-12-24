@@ -9,3 +9,27 @@ nano
 htop
 mousepad
 xarchiver
+# Fotos, video y musica
+gpicview
+mpv
+# Bluetooth
+bluez
+blueman
+libspa-0.2-bluetooth
+# Imprimir: las de red y USB modernas van solas; el resto, con su controlador
+cups
+cups-filters
+cups-pk-helper
+ipp-usb
+avahi-daemon
+system-config-printer
+printer-driver-gutenprint
+printer-driver-hpcups
+printer-driver-splix
+printer-driver-brlaser
+printer-driver-escpr
+openprinting-ppds
+foomatic-db-compressed-ppds
+# Escanear
+simple-scan
+sane-airscan

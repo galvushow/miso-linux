@@ -1,0 +1,27 @@
+[Default Applications]
+image/png=gpicview.desktop
+image/jpeg=gpicview.desktop
+image/gif=gpicview.desktop
+image/bmp=gpicview.desktop
+image/webp=gpicview.desktop
+image/tiff=gpicview.desktop
+image/svg+xml=gpicview.desktop
+video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/quicktime=mpv.desktop
+video/mpeg=mpv.desktop
+video/3gpp=mpv.desktop
+audio/mpeg=mpv.desktop
+audio/mp4=mpv.desktop
+audio/ogg=mpv.desktop
+audio/flac=mpv.desktop
+audio/x-wav=mpv.desktop
+audio/x-opus+ogg=mpv.desktop
+application/pdf=firefox-esr.desktop
+text/html=firefox-esr.desktop
+x-scheme-handler/http=firefox-esr.desktop
+x-scheme-handler/https=firefox-esr.desktop
+text/plain=mousepad.desktop
+inode/directory=pcmanfm.desktop

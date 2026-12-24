@@ -24,6 +24,13 @@ lxterminal
 pipewire-audio
 pavucontrol
 pnmixer
+# Brillo, capturas y tienda de MiSO
+brightnessctl
+scrot
+xclip
+python3-gi
+gir1.2-gtk-3.0
+pkexec
 # Aspecto
 papirus-icon-theme
 librsvg2-common

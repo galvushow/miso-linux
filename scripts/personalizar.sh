@@ -45,7 +45,7 @@ echo "$ZONA" > /etc/timezone
 # Usuario de la version USB: entra solo y sin clave. El instalador lo borra, quita
 # el paquete miso-usb (que le da los permisos) y crea uno con clave.
 useradd -m -s /bin/bash -c "$NOMBRE" "$USUARIO"
-for g in sudo audio video plugdev netdev; do
+for g in sudo audio video plugdev netdev lpadmin scanner; do
     ! getent group "$g" >/dev/null || usermod -aG "$g" "$USUARIO"
 done
 passwd -d "$USUARIO"

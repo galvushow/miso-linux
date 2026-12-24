@@ -16,7 +16,7 @@ hacer() { # nombre carpeta descripcion campos...
     else
         sed -i -e "s/@NOMBRE@/$NOMBRE/" -e "s/@VERSION@/$VERSION/" "$t/etc/calamares/branding/miso/branding.desc"
     fi
-    chmod -R u=rwX,go=rX "$t"; find "$t"/usr/{bin,sbin} -type f -exec chmod 755 {} + 2>/dev/null || true
+    chmod -R u=rwX,go=rX "$t"; find "$t"/usr/{bin,sbin,libexec} -type f -exec chmod 755 {} + 2>/dev/null || true
     [ ! -d "$t/etc/sudoers.d" ] || chmod 440 "$t"/etc/sudoers.d/*
     mkdir -p "$t/DEBIAN"
     { echo "Package: $n"; echo "Version: $VERSION"; echo "Architecture: all"; echo "Maintainer: $NOMBRE <miso@localhost>"
@@ -26,6 +26,6 @@ hacer() { # nombre carpeta descripcion campos...
     dpkg-deb --root-owner-group -Zxz --build "$t" "$D/${n}_${VERSION}_all.deb" >/dev/null
     rm -rf "$t"
 }
-hacer miso-sistema sistema "Escritorio, ajustes y programas de $NOMBRE" "Depends: $(lista escritorio)" "Recommends: $(lista apps)"
+hacer miso-sistema sistema "Escritorio, ajustes y programas de $NOMBRE" "Depends: $(lista escritorio)" "Recommends: $(lista apps)" "Conflicts: cups-browsed"
 hacer miso-usb usb "Version USB de $NOMBRE: probar e instalar" "Depends: miso-sistema, $(lista instalador)"
 ls -lh "$D"/*.deb

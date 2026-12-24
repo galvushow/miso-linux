@@ -116,8 +116,17 @@ Probado en QEMU el 24-dic-2026:
       abria; la 0.5 tambien arregla los ya instalados (en QEMU)
 - [x] Calendario en el reloj, barra de volumen, Acerca de MiSO y toque en el
       panel tactil (en QEMU, con un panel simulado)
+- [x] Tienda de MiSO, capturas de pantalla, fotos y calendario que se cierra solo
+      (en QEMU)
+- [ ] Brillo, Bluetooth, imprimir y escanear: faltan en un PC real, QEMU no los tiene
 - [ ] Arranque seguro (Secure Boot): hay que desactivarlo en PCs modernos
 - [ ] Asistente de IA y apps propias, con ideas de Mi SO
+
+## Tienda
+
+El catalogo es `sistema/usr/share/miso/tienda.json`: para agregar un programa basta con
+otra entrada. La ventana (`miso-tienda`) no es administradora; instala y quita
+`miso-tienda-apt`, que solo acepta programas del catalogo.
 
 ## Notas
 

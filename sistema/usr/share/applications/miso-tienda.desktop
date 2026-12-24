@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Tienda de MiSO
+Comment=Instalar y quitar programas
+Exec=miso-tienda
+Icon=system-software-install
+Categories=System;
+Keywords=instalar;programas;aplicaciones;descargar;store;
+StartupWMClass=miso-tienda

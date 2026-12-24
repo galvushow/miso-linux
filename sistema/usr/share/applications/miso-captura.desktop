@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Captura de pantalla
+Comment=Guardar una foto de la pantalla
+Exec=miso-captura
+Icon=applets-screenshooter
+Categories=Utility;
+Keywords=pantallazo;screenshot;foto;imprimir pantalla;

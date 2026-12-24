@@ -1,0 +1,11 @@
+#!/bin/sh
+# Teclas de brillo: miso-brillo mas|menos
+case "$1" in mas) c=+5% ;; menos) c=5%- ;; *) echo "Uso: miso-brillo mas|menos" >&2; exit 2 ;; esac
+aviso() { dunstify -a MiSO -i display-brightness -r 7301 -t 1500 "$@"; }
+# Nunca del todo a oscuras
+if brightnessctl -q -c backlight -n1% set "$c" 2>/dev/null; then
+    n="$(brightnessctl -m -c backlight | head -1 | cut -d, -f4)"
+    aviso -h "int:value:${n%\%}" "Brillo: $n"
+else
+    aviso "Este computador no deja cambiar el brillo desde aquí"
+fi

@@ -1,0 +1,177 @@
+#!/usr/bin/python3
+"""Tienda de MiSO: escoger un programa e instalarlo con un clic.
+El catalogo esta en /usr/share/miso/tienda.json. Lo que pide permisos lo hace
+/usr/libexec/miso-tienda-apt; esta ventana no se ejecuta como administrador."""
+import json, os, subprocess, sys, threading, unicodedata
+import gi
+gi.require_version("Gtk", "3.0"); gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, Gio, GLib, Gtk, Pango
+
+CATALOGO = os.environ.get("MISO_TIENDA", "/usr/share/miso/tienda.json")
+AYUDANTE = "/usr/libexec/miso-tienda-apt"
+CSS = b"""
+window, .lista, .lado { background-color: #0f1521; color: #d5deeb; }
+.lado { background-color: #131b2a; padding: 8px; }
+.lado row { padding: 9px 12px; border-radius: 6px; color: #d5deeb; }
+.lado row:hover { background-color: #182338; }
+.lado row:selected { background-color: #2f6fb0; color: #ffffff; }
+.lista row { padding: 12px 14px; background-color: #0f1521; border-bottom: 1px solid #1b2538; }
+.lista row:hover { background-color: #131b2a; }
+.nombre { font-weight: bold; font-size: 1.1em; color: #ffffff; }
+.tenue { color: #8593ab; }
+.puesto { color: #6fcf97; }
+entry { background-color: #182338; border: 1px solid #24324d; border-radius: 8px; padding: 6px 10px; color: #ffffff; }
+.lista button { padding: 5px 16px; border-radius: 6px; background-image: none; border: 1px solid #24324d; background-color: #182338; color: #d5deeb; box-shadow: none; text-shadow: none; }
+.lista button:hover { background-color: #24324d; }
+.lista button.principal { background-color: #2f6fb0; border-color: #2f6fb0; color: #ffffff; }
+.lista button.principal:hover { background-color: #3b80c6; }
+.lista button:disabled { opacity: 0.45; }
+progressbar trough { min-height: 6px; background-color: #182338; border: none; border-radius: 3px; }
+progressbar progress { min-height: 6px; background-color: #5aa9f0; border: none; border-radius: 3px; background-image: none; }
+"""
+
+def llano(t):
+    return "".join(c for c in unicodedata.normalize("NFD", t.lower()) if not unicodedata.combining(c))
+
+def instalados():
+    r = subprocess.run(["dpkg-query", "-W", "-f", "${Package} ${db:Status-Status}\n"], capture_output=True, text=True).stdout
+    return {l.split()[0] for l in r.splitlines() if l.endswith(" installed")}
+
+def rotulo(texto, clase=None, **k):
+    e = Gtk.Label(label=texto, xalign=0, **k)
+    if clase: e.get_style_context().add_class(clase)
+    return e
+
+
+class Fila(Gtk.ListBoxRow):
+    def __init__(s, tienda, p):
+        super().__init__(activatable=False, selectable=False)
+        s.tienda, s.p, s.puesto = tienda, p, False
+        s.busca = llano(" ".join([p["nombre"], p["desc"], p["cat"], *p["paquetes"]]))
+        caja = Gtk.Box(spacing=14); s.add(caja)
+        tema = Gtk.IconTheme.get_default(); icono = p["icono"] if tema.has_icon(p["icono"]) else "package-x-generic"
+        im = Gtk.Image.new_from_icon_name(icono, Gtk.IconSize.DIALOG); im.set_pixel_size(48); im.set_valign(Gtk.Align.START); caja.pack_start(im, False, False, 0)
+        medio = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3); caja.pack_start(medio, True, True, 0)
+        medio.add(rotulo(p["nombre"], "nombre"))
+        medio.add(rotulo(p["desc"], wrap=True, max_width_chars=52, width_chars=30))
+        s.estado = rotulo("", "tenue", ellipsize=Pango.EllipsizeMode.END); medio.add(s.estado)
+        s.barra = Gtk.ProgressBar(no_show_all=True); medio.add(s.barra)
+        botones = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, valign=Gtk.Align.CENTER); caja.pack_end(botones, False, False, 0)
+        s.abrir = Gtk.Button(label="Abrir", no_show_all=True); s.abrir.get_style_context().add_class("principal"); s.abrir.connect("clicked", s.al_abrir)
+        s.boton = Gtk.Button(); s.boton.connect("clicked", s.al_pulsar)
+        botones.add(s.abrir); botones.add(s.boton)
+
+    def pinta(s, puestos):
+        s.puesto = all(x in puestos for x in s.p["paquetes"])
+        s.boton.set_label("Quitar" if s.puesto else "Instalar")
+        c, e = s.boton.get_style_context(), s.estado.get_style_context()
+        (c.remove_class if s.puesto else c.add_class)("principal"); (e.add_class if s.puesto else e.remove_class)("puesto")
+        s.estado.set_text("Instalado" if s.puesto else f"Descarga: unos {s.p['mb']} MB")
+        s.abrir.set_visible(s.puesto and s.app() is not None); s.barra.hide()
+
+    def app(s):
+        if "abrir" not in s.p: return None
+        try: return Gio.DesktopAppInfo.new(s.p["abrir"] + ".desktop")
+        except TypeError: return None
+
+    def al_abrir(s, _):
+        try: s.app().launch([], None)
+        except GLib.Error as e: s.tienda.mensaje("No se pudo abrir", e.message)
+
+    def al_pulsar(s, _):
+        if s.puesto and not s.tienda.pregunta(f"¿Quitar {s.p['nombre']}?", "Tus archivos no se borran."): return
+        s.tienda.trabaja(s, "quitar" if s.puesto else "instalar")
+
+
+class Tienda(Gtk.Window):
+    def __init__(s):
+        super().__init__(title="Tienda de MiSO", icon_name="system-software-install")
+        s.set_default_size(860, 580); s.connect("delete-event", s.al_cerrar); s.ocupada = None
+        datos = json.load(open(CATALOGO, encoding="utf-8"))
+        todo = Gtk.Box(); s.add(todo)
+        s.lado = Gtk.ListBox(); s.lado.get_style_context().add_class("lado"); s.lado.set_size_request(180, -1); todo.pack_start(s.lado, False, False, 0)
+        s.cats = ["Todo", *datos["categorias"], "Instalado"]
+        for c in s.cats: s.lado.add(rotulo(c))
+        der = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); todo.pack_start(der, True, True, 0)
+        s.entrada = Gtk.SearchEntry(placeholder_text="Buscar un programa", margin=12); der.pack_start(s.entrada, False, False, 0)
+        rueda = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER); der.pack_start(rueda, True, True, 0)
+        s.lista = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE); s.lista.get_style_context().add_class("lista"); rueda.add(s.lista)
+        vacio = rotulo("No encontré nada con ese nombre.", "tenue", margin=24); vacio.show(); s.lista.set_placeholder(vacio)
+        s.filas = [Fila(s, p) for p in datos["programas"]]
+        for f in s.filas: s.lista.add(f)
+        s.lista.set_filter_func(s.se_ve); s.repinta()
+        s.lado.select_row(s.lado.get_row_at_index(0))
+        s.lado.connect("row-selected", lambda *_: (s.lista.invalidate_filter(), rueda.get_vadjustment().set_value(0)))
+        s.entrada.connect("search-changed", s.al_buscar)
+        s.entrada.grab_focus()
+
+    def se_ve(s, f):
+        t = llano(s.entrada.get_text()).split()
+        if t: return all(x in f.busca for x in t)
+        r = s.lado.get_selected_row(); c = s.cats[r.get_index()] if r else "Todo"
+        return c == "Todo" or (f.puesto if c == "Instalado" else f.p["cat"] == c)
+
+    def al_buscar(s, _):
+        if s.entrada.get_text() and s.lado.get_selected_row() is not s.lado.get_row_at_index(0): s.lado.select_row(s.lado.get_row_at_index(0))
+        s.lista.invalidate_filter()
+
+    def repinta(s):
+        puestos = instalados()
+        for f in s.filas: f.pinta(puestos)
+        s.lista.invalidate_filter()
+
+    def dialogo(s, tipo, botones, titulo, texto):
+        d = Gtk.MessageDialog(transient_for=s, modal=True, message_type=tipo, buttons=botones, text=titulo); d.format_secondary_text(texto)
+        r = d.run(); d.destroy(); return r
+
+    def mensaje(s, titulo, texto): s.dialogo(Gtk.MessageType.INFO, Gtk.ButtonsType.CLOSE, titulo, texto)
+    def pregunta(s, titulo, texto): return s.dialogo(Gtk.MessageType.QUESTION, Gtk.ButtonsType.YES_NO, titulo, texto) == Gtk.ResponseType.YES
+
+    def al_cerrar(s, *_):
+        if s.ocupada:
+            s.mensaje("Espera un momento", f"Todavía estoy con {s.ocupada.p['nombre']}. Cierra la tienda cuando termine."); return True
+        Gtk.main_quit(); return False
+
+    def trabaja(s, fila, que):
+        s.ocupada = fila; fila.estado.get_style_context().remove_class("puesto")
+        for f in s.filas: f.boton.set_sensitive(False)
+        fila.estado.set_text("Preparando..."); fila.barra.set_fraction(0); fila.barra.show(); fila.abrir.hide()
+        threading.Thread(target=s.hilo, args=(fila, que), daemon=True).start()
+
+    def hilo(s, fila, que):
+        # En el USB el usuario no tiene clave y sudo no la pide
+        libre = subprocess.run(["sudo", "-n", "true"], capture_output=True).returncode == 0
+        error, r = "", 1
+        try:
+            p = subprocess.Popen([*(["sudo", "-n"] if libre else ["pkexec"]), AYUDANTE, que, fila.p["id"]], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors="replace")
+            for l in p.stdout:
+                c = l.rstrip("\n").split(":", 3)
+                if c[0] == "error": error = l.strip()[6:]
+                elif c[0] == "fase": GLib.idle_add(s.avance, fila, None, c[1] + "...")
+                elif c[0] in ("dlstatus", "pmstatus") and len(c) == 4:
+                    try: n = float(c[2].replace(",", ".")) / 100
+                    except ValueError: continue
+                    baja = c[0] == "dlstatus"
+                    if que == "instalar": n = n * 0.6 if baja else 0.6 + n * 0.4
+                    GLib.idle_add(s.avance, fila, n, "Descargando..." if baja else "Instalando..." if que == "instalar" else "Quitando...")
+            r = p.wait()
+        except OSError as e: error = str(e)
+        GLib.idle_add(s.termina, fila, r, error)
+
+    def avance(s, fila, n, texto):
+        fila.estado.set_text(texto if n is None else f"{texto} {n * 100:.0f} %")
+        if n is not None: fila.barra.set_fraction(min(n, 1))
+
+    def termina(s, fila, r, error):
+        s.ocupada = None
+        for f in s.filas: f.boton.set_sensitive(True)
+        s.repinta()
+        # 126 y 127: se cancelo al pedir la clave
+        if r and (error or r not in (126, 127)): s.mensaje(f"Algo falló con {fila.p['nombre']}", error or "No se terminó. Vuelve a intentarlo.")
+
+
+if __name__ == "__main__":
+    GLib.set_prgname("miso-tienda")
+    est = Gtk.CssProvider(); est.load_from_data(CSS)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), est, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    v = Tienda(); v.show_all(); Gtk.main()

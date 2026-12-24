@@ -23,6 +23,10 @@
     <keybind key="XF86AudioRaiseVolume"><action name="Execute"><command>wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+</command></action></keybind>
     <keybind key="XF86AudioLowerVolume"><action name="Execute"><command>wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-</command></action></keybind>
     <keybind key="XF86AudioMute"><action name="Execute"><command>wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle</command></action></keybind>
+    <keybind key="XF86MonBrightnessUp"><action name="Execute"><command>miso-brillo mas</command></action></keybind>
+    <keybind key="XF86MonBrightnessDown"><action name="Execute"><command>miso-brillo menos</command></action></keybind>
+    <keybind key="Print"><action name="Execute"><command>miso-captura pantalla</command></action></keybind>
+    <keybind key="S-Print"><action name="Execute"><command>miso-captura zona</command></action></keybind>
     <keybind key="W-Left"><action name="UnmaximizeFull"/><action name="MoveResizeTo"><x>0</x><y>0</y><width>50%</width><height>100%</height></action></keybind>
     <keybind key="W-Right"><action name="UnmaximizeFull"/><action name="MoveResizeTo"><x>-0</x><y>0</y><width>50%</width><height>100%</height></action></keybind>
     <keybind key="W-Up"><action name="MaximizeFull"/></keybind>
@@ -41,8 +45,15 @@
     <context name="Right"><mousebind button="Left" action="Drag"><action name="Resize"><edge>right</edge></action></mousebind></context>
     <context name="TLCorner TRCorner BLCorner BRCorner"><mousebind button="Left" action="Drag"><action name="Resize"/></mousebind></context>
     <context name="Client"><mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind></context>
+    <context name="Desktop"><mousebind button="Left" action="Press"><action name="Focus"/></mousebind></context>
     <context name="Iconify"><mousebind button="Left" action="Click"><action name="Iconify"/></mousebind></context>
     <context name="Maximize"><mousebind button="Left" action="Click"><action name="ToggleMaximizeFull"/></mousebind></context>
     <context name="Close"><mousebind button="Left" action="Click"><action name="Close"/></mousebind></context>
   </mouse>
+  <applications>
+    <!-- Con el foco, el calendario se cierra al hacer clic en otra parte -->
+    <application class="Gsimplecal"><focus>yes</focus></application>
+    <!-- La segunda terminal se abria detras de la ventana en uso -->
+    <application class="Lxterminal"><focus>yes</focus></application>
+  </applications>
 </openbox_config>

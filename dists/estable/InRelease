@@ -5,26 +5,26 @@ Acquire-By-Hash: yes
 Architectures: amd64
 Codename: estable
 Components: main
-Date: Thu, 24 Dec 2026 22:51:18 +0000
+Date: Thu, 24 Dec 2026 23:24:48 +0000
 Label: MiSO
 Origin: MiSO
 Suite: estable
 MD5Sum:
- 2205134c37ee2016849c1dbc340ce97e             2150 main/binary-amd64/Packages
- e91ee228c2f5141a2b9f2c67b099b42c              897 main/binary-amd64/Packages.gz
+ 9115bce4005093ab8168cd9d1f2ca62d             3235 main/binary-amd64/Packages
+ a3bfc2142971e46d29c6ce5a7e127232             1110 main/binary-amd64/Packages.gz
 SHA1:
- 15e8a8663051223bf8c87c7202136729da520810             2150 main/binary-amd64/Packages
- 4b4bf74658b9ab2ea107c9c065ecefec171948f5              897 main/binary-amd64/Packages.gz
+ 4b7b5edcdc5dfb7ab82be009bf8ca320e0f22dab             3235 main/binary-amd64/Packages
+ 7c96b9b6c15db00a9f5e4c5ccce3de6d468cf394             1110 main/binary-amd64/Packages.gz
 SHA256:
- ce8a95a3dc0af78673e6fd194dae6cc94ccc246619a9d16a35ecc4988e342dac             2150 main/binary-amd64/Packages
- d9ad14dfa0af904f4ac5acc57fc786b4933cfb1c34042a5e78c0c032a948d7b3              897 main/binary-amd64/Packages.gz
+ 22f7dc536f26bdad7f88423afab19d3921cf1aa3253704dbddd62f236bdb08c3             3235 main/binary-amd64/Packages
+ 6a7a6ef9640cc830ca46863c2704690239e3513071747eb8edbf030a5b783e1b             1110 main/binary-amd64/Packages.gz
 SHA512:
- 06f59cc8eaaf8891c88bbeda45f9ab640d1e929dd5e0dde5f54e3921086da993524141dff0c099e905ecc58b5b58f07f359f3557daef245d48683c8a00995aff             2150 main/binary-amd64/Packages
- 73d126756c09722c3f30a3e93c90e7edd550d6da9edb8f780c46bf4917c75ae35100349fcbf076d68b155210b0737a56e25d68e5860e7157b37b2cd28414d96d              897 main/binary-amd64/Packages.gz
+ 439dfc007220b5e8e0d617ece262774ea1b558321be765ac70aa79c8492089de90c3c7a4cff7311d698d55a42f0cad929c64538a94454e8e803a4a43a6fb73d7             3235 main/binary-amd64/Packages
+ c3530d6eab5a3434c96939c445c5866eb55198c51edaea4ff6d2836c6ac182d5287f0eda1d4fbcd7b27e23705b26da7bafad57569f83dd0e819c7898af71cb79             1110 main/binary-amd64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYIAB0WIQTCbvQ5vJK2v/r+sVFuSrG/gqc9ogUCay2h5gAKCRBuSrG/gqc9
-ooVxAP0Ycn2anabAa5OmrXxi1gyfhOsKQOGDFde0bs6gHC/ZJAD+PeCNjIZGBf3F
-HY4oMzSiHJmzMxDdVQXfSBszNUWlVA8=
-=EUP+
+iHUEARYIAB0WIQTCbvQ5vJK2v/r+sVFuSrG/gqc9ogUCay2pwAAKCRBuSrG/gqc9
+okW0AP96hCJPLpK5SLc3ToObCEFeJnUn+7x1jny3LCEdmXVX0gD9FOVKzw/Jx2Km
+rPhk94Z8WYcJjFVASbus6RPY8Qu+lQs=
+=3b2W
 -----END PGP SIGNATURE-----

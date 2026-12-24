@@ -1,6 +1,7 @@
 #!/bin/bash
 # Pone la version actual en el sitio de actualizaciones (rama gh-pages, firmada).
-# Con --sin-subir lo deja listo en build/sitio sin enviarlo.
+# --sin-subir: lo deja listo en build/sitio sin enviarlo
+# --solo-indice: no añade version, solo rehace y firma el indice
 source "$(dirname "$0")/comun.sh"
 LLAVE="${MISO_FIRMA:-$HOME/.miso-firma}"; SITIO="$SALIDA/sitio"; DEB="miso-sistema_${VERSION}_all.deb"
 [ -d "$LLAVE" ] || fallo "falta la llave de firma en $LLAVE (recuperala de tu copia; no crees otra)"
@@ -15,19 +16,24 @@ else # primera vez, o un ensayo que no se subio
     git branch -qD gh-pages 2>/dev/null || true
     git worktree add -q --detach "$SITIO"; git -C "$SITIO" checkout -q --orphan gh-pages; git -C "$SITIO" rm -rfq .
 fi
-[ ! -e "$SITIO/pool/$DEB" ] || fallo "la version $VERSION ya esta publicada: sube VERSION en config/sistema.conf"
-scripts/paquetes.sh
+if [ "${1:-}" != --solo-indice ]; then
+    [ ! -e "$SITIO/pool/$DEB" ] || fallo "la version $VERSION ya esta publicada: sube VERSION en config/sistema.conf"
+    scripts/paquetes.sh
+    mkdir -p "$SITIO/pool"; cp "$SALIDA/deb/$DEB" "$SITIO/pool/"
+fi
 cd "$SITIO"
-mkdir -p pool; cp "$SALIDA/deb/$DEB" pool/
 # Con las tres ultimas versiones basta
 ls pool/*.deb | sort -V | head -n -3 | xargs -r rm -f
-I=dists/estable/main/binary-amd64; rm -rf dists; mkdir -p "$I/by-hash/SHA256"
+I=dists/estable/main/binary-amd64; rm -rf dists; mkdir -p "$I"/by-hash/{SHA256,SHA512}
 apt-ftparchive packages pool > "$I/Packages"; gzip -9nk "$I/Packages"
 apt-ftparchive -o APT::FTPArchive::Release::Origin=MiSO -o APT::FTPArchive::Release::Label=MiSO \
     -o APT::FTPArchive::Release::Suite=estable -o APT::FTPArchive::Release::Codename=estable \
     -o APT::FTPArchive::Release::Architectures=amd64 -o APT::FTPArchive::Release::Components=main \
     -o APT::FTPArchive::Release::Acquire-By-Hash=yes release dists/estable > /tmp/miso-release.$$
-for f in "$I"/Packages*; do cp "$f" "$I/by-hash/SHA256/$(sha256sum < "$f" | cut -d' ' -f1)"; done
+for f in "$I"/Packages*; do
+    cp "$f" "$I/by-hash/SHA256/$(sha256sum < "$f" | cut -d' ' -f1)"
+    cp "$f" "$I/by-hash/SHA512/$(sha512sum < "$f" | cut -d' ' -f1)"
+done
 mv /tmp/miso-release.$$ dists/estable/Release
 gpg --batch --yes --clearsign -o dists/estable/InRelease dists/estable/Release
 gpg --batch --yes -abo dists/estable/Release.gpg dists/estable/Release

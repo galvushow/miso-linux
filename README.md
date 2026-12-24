@@ -103,7 +103,8 @@ Probado en QEMU el 24-dic-2026:
       sistema (probado con otro MiSO; con Windows, sin probar)
 - [x] Un MiSO instalado recibe una version nueva de `miso-sistema` (repositorio
       de prueba local)
-- [ ] Repositorio de actualizaciones publico y firmado
+- [x] Repositorio de actualizaciones publico y firmado: dos MiSO 0.3 instalados
+      bajaron de ahi una version nueva, con un programa nuevo incluido
 - [ ] Arranque seguro (Secure Boot): hay que desactivarlo en PCs modernos
 - [ ] Asistente de IA y apps propias, con ideas de Mi SO
 

@@ -1,0 +1,12 @@
+[Unit]
+Description=Buscar una version nueva de MiSO
+ConditionPathExists=!/run/live/medium
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/miso-buscar
+Nice=19
+IOSchedulingClass=idle
+# Sin internet todavia: se vuelve a intentar
+Restart=on-failure
+RestartSec=5min

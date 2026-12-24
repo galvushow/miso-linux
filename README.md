@@ -36,6 +36,10 @@ El sistema instalado pide clave y no lleva nada de la version USB.
 
 - Los arreglos de seguridad de Debian se instalan solos cada dia.
 - **Actualizar MiSO**, en el menu, instala todo lo pendiente.
+- MiSO busca solo si hay una version nueva: un minuto despues de encender y cada tres
+  horas (`miso-buscar`). Si la hay, sale un aviso y un boton en la barra. El boton se
+  queda hasta que se actualiza; el aviso, si se cierra, vuelve a la media hora
+  (`miso-avisar`). No la instala sin permiso.
 - Lo nuestro va en el paquete `miso-sistema` (`make paquetes`). Para publicar una
   version nueva: subir `VERSION` en `config/sistema.conf` y `make publicar`.
 - Los MiSO instalados la buscan en <https://galvushow.github.io/miso-linux>
@@ -93,7 +97,8 @@ Probado en QEMU el 24-dic-2026:
 - [x] Ningun servicio fallando; se apaga desde el menu
 - [x] Memoria usada: 370 MB con el escritorio y la terminal abiertos. Con 1 GB
       y Firefox abierto quedan unos 390 MB disponibles
-- [ ] Prueba en un PC real desde USB: wifi, sonido, graficas y velocidad
+- [ ] Prueba en un PC real desde USB: en un portatil HP arranca con escritorio y
+      wifi; faltan sonido, velocidad e instalarlo
 - [x] El USB guarda archivos y programas al apagar (USB simulado). Si la
       preparacion se corta a medias, se puede repetir; si hay particiones
       ajenas, no las toca
@@ -105,14 +110,16 @@ Probado en QEMU el 24-dic-2026:
       de prueba local)
 - [x] Repositorio de actualizaciones publico y firmado: dos MiSO 0.3 instalados
       bajaron de ahi una version nueva, con un programa nuevo incluido
+- [x] Aviso y boton de version nueva, hasta actualizar; paso de 0.3 a 0.4 (en QEMU)
 - [ ] Arranque seguro (Secure Boot): hay que desactivarlo en PCs modernos
 - [ ] Asistente de IA y apps propias, con ideas de Mi SO
 
 ## Notas
 
-- Pendiente de vigilar: en unos 60 arranques en QEMU, uno se quedo en negro y
-  otro se detuvo al empezar. Con registro no se repitio en 31 intentos. Puede
-  ser QEMU 6.2 sin `kvm`; si pasa en un PC real, hay que investigarlo.
+- En unos 75 arranques en QEMU 6.2, dos se quedaron en negro y uno se detuvo al
+  empezar. El ultimo se inspecciono atascado: estaba dentro del BIOS del simulador
+  (SeaBIOS) leyendo el USB, antes de cargar el kernel. De los otros no hay registro.
+  Si pasa en un PC real, hay que investigarlo.
 - La pantalla simulada es de 1600x900; se cambia con `PANTALLA=1280x720 make run`.
 - `make run` va mucho mas rapido (25 s hasta el escritorio, en vez de unos 3 minutos) si tu usuario esta en el grupo `kvm`
   (`sudo usermod -aG kvm $USER` y volver a abrir WSL).

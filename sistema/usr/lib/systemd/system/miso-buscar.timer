@@ -1,0 +1,10 @@
+[Unit]
+Description=Buscar versiones nuevas de MiSO cada tres horas
+ConditionPathExists=!/run/live/medium
+
+[Timer]
+OnActiveSec=1min
+OnUnitInactiveSec=3h
+
+[Install]
+WantedBy=timers.target

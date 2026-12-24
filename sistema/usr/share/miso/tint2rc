@@ -9,7 +9,7 @@ rounded = 6
 border_width = 0
 background_color = #b04a2f 80
 
-panel_items = LTSBCP
+panel_items = LTESBCP
 panel_size = 100% 44
 panel_position = bottom center horizontal
 panel_background_id = 1
@@ -39,6 +39,18 @@ task_active_background_id = 2
 task_urgent_background_id = 3
 mouse_left = toggle_iconify
 mouse_middle = close
+
+# Boton que solo aparece cuando hay una version nueva de MiSO
+execp = new
+execp_command = [ -s /run/miso/nueva ] && echo "Actualizar a MiSO $(cat /run/miso/nueva)" || true
+execp_interval = 30
+execp_has_icon = 0
+execp_font = Inter Bold 9
+execp_font_color = #e8eef7 100
+execp_background_id = 2
+execp_padding = 10 4
+execp_tooltip = Hay una version nueva de MiSO
+execp_lclick_command = miso-actualizar
 
 systray_padding = 8 4 8
 systray_icon_size = 20

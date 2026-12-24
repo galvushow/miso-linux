@@ -1,0 +1,23 @@
+#!/bin/bash
+# Mientras haya una version nueva de MiSO, lo avisa en el escritorio. Si se cierra el
+# aviso, vuelve a salir a la media hora, hasta que se actualice
+nueva=/run/miso/nueva; dir="${XDG_RUNTIME_DIR:-/tmp}"; id=7300; espera="${1:-1800}"
+[ ! -e /run/live/medium ] || exit 0
+exec 9> "$dir/miso-avisar.lock"; flock -n 9 || exit 0
+actualizando() { ! flock -n "$dir/miso-actualizar.lock" true; }
+while :; do
+    if [ ! -s "$nueva" ] || actualizando; then sleep 20; continue; fi
+    v="$(< "$nueva")"; r="$dir/miso-avisar.$$"
+    dunstify -a MiSO -i system-software-update -t 0 -r "$id" -A default,Actualizar "MiSO $v está disponible" \
+        "Haz clic aquí para actualizar.
+Clic derecho: recordármelo más tarde." > "$r" 9>&- &
+    p=$!
+    # Si se actualiza por otro lado, o sale otra version, este aviso sobra
+    while kill -0 $p 2>/dev/null; do
+        if [ "$(cat "$nueva" 2>/dev/null)" != "$v" ] || actualizando; then dunstify -C "$id"; break; fi
+        sleep 5 9>&-
+    done
+    wait $p; que="$(cat "$r")"; rm -f "$r"
+    if [ "$que" = default ]; then miso-actualizar 9>&- & sleep 60 9>&-; continue; fi
+    [ "$(cat "$nueva" 2>/dev/null)" != "$v" ] || sleep "$espera" 9>&-
+done

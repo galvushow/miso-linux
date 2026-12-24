@@ -1,13 +1,16 @@
 #!/bin/bash
 # Busca e instala actualizaciones, en una ventana de terminal
 [ "${1:-}" = --ventana ] || exec lxterminal --title="Actualizar MiSO" --command="miso-actualizar --ventana"
+# Una sola ventana a la vez
+exec 9> "${XDG_RUNTIME_DIR:-/tmp}/miso-actualizar.lock"; flock -n 9 || exit 0
 fin() { echo; read -rp "Pulsa Enter para cerrar. "; exit "$1"; }
 if [ -e /run/live/medium ]; then
     echo "Estás usando MiSO desde el USB. Instálalo en el computador para poder actualizarlo."; fin 0
 fi
 echo "Buscando actualizaciones. Puede pedirte tu clave (al escribirla no se ve)."; echo
 sudo apt-get update -q || { echo; echo "No se pudo buscar. ¿Hay internet?"; fin 1; }
-opciones=(-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+# Si Debian esta instalando sus arreglos en ese momento, esperamos
+opciones=(-o DPkg::Lock::Timeout=300 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
 lista="$(apt-get -s full-upgrade | sed -n 's/^Inst \([^ ]*\).*/\1/p')"; echo
 [ -n "$lista" ] || { echo "MiSO ya está al día."; fin 0; }
 n="$(wc -l <<<"$lista")"; [ "$n" = 1 ] && echo "Hay una actualización:" || echo "Hay $n actualizaciones:"; column -c 78 <<<"$lista" 2>/dev/null || echo "$lista"; echo

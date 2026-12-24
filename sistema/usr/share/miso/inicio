@@ -5,6 +5,7 @@ if [ -e "$HOME/.config/tint2/tint2rc" ]; then tint2 & else tint2 -c /usr/share/m
 nm-applet &
 pasystray --notify=none &
 lxpolkit &
-dunst &
+if [ -e "$HOME/.config/dunst/dunstrc" ]; then dunst & else dunst -conf /usr/share/miso/dunstrc & fi
+miso-avisar &
 # Solo existe en la version USB
 if command -v miso-bienvenida >/dev/null; then (sleep 4; miso-bienvenida) & fi

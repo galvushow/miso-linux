@@ -1,0 +1,12 @@
+#!/bin/bash
+# Mira si hay una version nueva de MiSO y la apunta en /run/miso/nueva. Solo consulta
+# nuestro sitio (2 kB) y no toca el indice de Debian: en un PC viejo ni se nota
+set -euo pipefail
+export LC_ALL=C
+o=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/miso.sources -o Dir::Etc::sourceparts=/dev/null
+   -o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache= -o APT::Get::List-Cleanup=0 -o APT::Update::Error-Mode=any)
+apt-get "${o[@]}" -qq update
+hay="$(dpkg-query -W -f '${Version}' miso-sistema)"
+nueva="$(apt-cache "${o[@]}" policy miso-sistema | sed -n 's/^ *Candidate: //p')"
+mkdir -p /run/miso
+if dpkg --compare-versions "$nueva" gt "$hay"; then echo "$nueva" > /run/miso/nueva; else rm -f /run/miso/nueva; fi

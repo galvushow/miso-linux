@@ -1,0 +1,7 @@
+window { background-color: #0f1521; }
+calendar { background-color: #0f1521; color: #d5deeb; border: 1px solid #2f6fb0; padding: 0; }
+calendar.header { border: none; color: #ffffff; }
+calendar.button { color: #5aa9f0; }
+calendar.highlight { color: #5aa9f0; }
+calendar:selected { background-color: #2f6fb0; color: #ffffff; border-radius: 6px; }
+calendar:indeterminate { color: #56627a; }

@@ -1,0 +1,12 @@
+[PNMixer]
+SliderOrientation=vertical
+DisplayTextVolume=true
+SystemTheme=true
+VolumeControlCommand=pavucontrol
+MiddleClickAction=0
+EnableNotifications=true
+ExternalNotifications=true
+MouseNotifications=true
+HotkeyNotifications=true
+PopupNotifications=false
+NotificationTimeout=1500

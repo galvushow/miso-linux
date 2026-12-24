@@ -1,0 +1,16 @@
+#!/bin/bash
+# Acerca de MiSO: que version es y que computador es
+. /etc/os-release
+limpio() { sed -e 's/([RTMrtm]*)//g' -e 's/  */ /g' -e 's/^ //' -e 's/&/\&amp;/g' -e 's/</\&lt;/g'; }
+procesador="$(sed -n 's/^model name[^:]*: //p' /proc/cpuinfo | head -1 | limpio)"
+equipo="$(cat /sys/class/dmi/id/{sys_vendor,product_name} 2>/dev/null | paste -sd' ' | limpio)"
+memoria="$(free -m | awk '/^Mem/ {printf "%.1f GB, %.1f en uso", $2/1024, $3/1024}')"
+if [ -e /run/live/medium ]; then disco="Usando MiSO desde el USB"
+else disco="$(df -B1G --output=size,avail / | awk 'NR==2 {print $1" GB, "$2" libres"}')"; fi
+dato() { printf '\n<span color="#5aa9f0">%s</span>\n%s\n' "$1" "$2"; }
+texto="<span size=\"x-large\" weight=\"bold\">$PRETTY_NAME</span>
+$( [ ! -s /run/miso/nueva ] || echo "Ya salió la $(cat /run/miso/nueva): abre Actualizar MiSO" )
+$(dato Computador "${equipo:-Sin datos}"; dato Procesador "${procesador:-Sin datos}"; dato Memoria "$memoria"; dato Disco "$disco"; dato Núcleo "Linux $(uname -r)")
+
+<span color=\"#56627a\">Pulsa Esc para cerrar</span>"
+exec rofi -markup -e "$(cat -s <<<"$texto")" -theme-str 'window {width: 460px; padding: 24px;}'

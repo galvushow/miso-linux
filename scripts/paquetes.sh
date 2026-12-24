@@ -8,7 +8,9 @@ hacer() { # nombre carpeta descripcion campos...
     cp -r "$c" "$t"
     if [ "$n" = miso-sistema ]; then
         install -Dm644 "$SALIDA/fondo.png" "$t/usr/share/backgrounds/miso/fondo.png"
-        mkdir -p "$t/usr/lib"
+        # El control de volumen no viene en español
+        mkdir -p "$t/usr/lib" "$t/usr/share/locale/es/LC_MESSAGES"
+        python3 "$RAIZ/scripts/mo.py" "$RAIZ/paquetes/pnmixer.es.po" "$t/usr/share/locale/es/LC_MESSAGES/pnmixer.mo"
         printf 'NAME="%s"\nPRETTY_NAME="%s %s"\nVERSION_ID="%s"\nID=%s\nID_LIKE=debian\nVERSION_CODENAME=%s\n' \
             "$NOMBRE" "$NOMBRE" "$VERSION" "$VERSION" "$ID" "$SUITE" > "$t/usr/lib/os-release"
     else

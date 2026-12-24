@@ -1,0 +1,4 @@
+#!/bin/sh
+# Calendario del reloj: otro clic lo cierra. Con carpeta propia para que su aspecto no
+# toque el de los demas programas
+XDG_CONFIG_HOME=/usr/share/miso/calendario exec gsimplecal

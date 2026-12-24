@@ -98,7 +98,8 @@ Probado en QEMU el 24-dic-2026:
 - [x] Memoria usada: 370 MB con el escritorio y la terminal abiertos. Con 1 GB
       y Firefox abierto quedan unos 390 MB disponibles
 - [ ] Prueba en un PC real desde USB: en un portatil HP arranca con escritorio y
-      wifi; faltan sonido, velocidad e instalarlo
+      wifi, instalado en el disco y actualizado de 0.3 a 0.4 por internet; faltan
+      sonido y velocidad
 - [x] El USB guarda archivos y programas al apagar (USB simulado). Si la
       preparacion se corta a medias, se puede repetir; si hay particiones
       ajenas, no las toca
@@ -111,6 +112,10 @@ Probado en QEMU el 24-dic-2026:
 - [x] Repositorio de actualizaciones publico y firmado: dos MiSO 0.3 instalados
       bajaron de ahi una version nueva, con un programa nuevo incluido
 - [x] Aviso y boton de version nueva, hasta actualizar; paso de 0.3 a 0.4 (en QEMU)
+- [x] Instalar en el idioma de otro pais (es_MX): el menu abre. Hasta la 0.4 no
+      abria; la 0.5 tambien arregla los ya instalados (en QEMU)
+- [x] Calendario en el reloj, barra de volumen, Acerca de MiSO y toque en el
+      panel tactil (en QEMU, con un panel simulado)
 - [ ] Arranque seguro (Secure Boot): hay que desactivarlo en PCs modernos
 - [ ] Asistente de IA y apps propias, con ideas de Mi SO
 

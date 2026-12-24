@@ -1,9 +1,15 @@
+# Si el idioma configurado no existe, el menu no abre: mejor en ingles que sin menu
+if [ -n "$(locale 2>&1 >/dev/null)" ]; then export LC_ALL=C.UTF-8; fi
 # Lo que arranca con el escritorio
 xdg-user-dirs-update
 pcmanfm --desktop --profile default &
 if [ -e "$HOME/.config/tint2/tint2rc" ]; then tint2 & else tint2 -c /usr/share/miso/tint2rc & fi
 nm-applet &
-pasystray --notify=none &
+# Volumen: clic, la barra; clic del medio, silencio
+if [ ! -e "$HOME/.config/pnmixer/config" ]; then
+    mkdir -p "$HOME/.config/pnmixer"; cp /usr/share/miso/pnmixer "$HOME/.config/pnmixer/config"
+fi
+pnmixer &
 lxpolkit &
 if [ -e "$HOME/.config/dunst/dunstrc" ]; then dunst & else dunst -conf /usr/share/miso/dunstrc & fi
 miso-avisar &

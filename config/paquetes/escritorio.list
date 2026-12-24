@@ -15,13 +15,15 @@ pcmanfm
 gvfs
 rofi
 dunst
+# El calendario que abre el reloj
+gsimplecal
 lxpolkit
 network-manager-gnome
 lxterminal
 # Sonido
 pipewire-audio
 pavucontrol
-pasystray
+pnmixer
 # Aspecto
 papirus-icon-theme
 librsvg2-common

@@ -1,6 +1,16 @@
 #!/bin/sh
 set -e
 if [ "$1" = configure ]; then
+    # Hasta la 0.4, instalar con otro pais dejaba puesto un idioma sin crear, y el menu
+    # y el boton de apagar no abrian
+    if [ -s /etc/default/locale ] && [ -s /etc/locale.gen ]; then
+        falta=
+        for l in $(sed -n 's/^L[A-Z_]*="\{0,1\}\([a-zA-Z_]*\.UTF-8\)"\{0,1\}$/\1/p' /etc/default/locale | sort -u); do
+            locale -a | grep -qix "$(echo "$l" | sed 's/UTF-8/utf8/')" && continue
+            grep "^$l " /usr/share/i18n/SUPPORTED >> /etc/locale.gen && falta=1
+        done
+        [ -z "$falta" ] || locale-gen || true
+    fi
     # Ya esta al dia: fuera el aviso
     rm -f /run/miso/nueva
     if [ -d /run/systemd/system ]; then

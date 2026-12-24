@@ -61,6 +61,9 @@ time1_font = Inter Bold 10
 time2_font = Inter 8
 clock_font_color = #e8eef7 100
 clock_padding = 8 0
+clock_tooltip = %A, %d de %B de %Y
+clock_lclick_command = miso-calendario
+clock_rclick_command = miso-calendario
 
 battery_tooltip = 1
 bat1_font = Inter 9

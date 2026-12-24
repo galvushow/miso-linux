@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Acerca de MiSO
+Comment=Versión de MiSO y datos de este computador
+Exec=miso-acerca
+Icon=miso
+Categories=System;
+Keywords=version;versión;memoria;procesador;disco;informacion;

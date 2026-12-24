@@ -19,5 +19,5 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get -y "${opciones[@]}" full-upgrade || 
 sudo apt-get -y autoremove >/dev/null; sudo apt-get clean
 echo; echo "Listo: MiSO está al día."
 nuevo="$(ls /boot/vmlinuz-* | sort -V | tail -1)"
-[ "$nuevo" = "/boot/vmlinuz-$(uname -r)" ] || echo "Reinicia el computador para terminar."
+if [ "$nuevo" != "/boot/vmlinuz-$(uname -r)" ] || grep -qx miso-sistema <<<"$lista"; then echo "Reinicia el computador para terminar."; fi
 fin 0

@@ -31,7 +31,11 @@ Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 FIN
 
 # Idioma, teclado y hora
-printf '%s UTF-8\nen_US.UTF-8 UTF-8\n' "$IDIOMA" > /etc/locale.gen
+# La lista completa, comentada: el instalador activa ahi el idioma que se elija. Si no
+# lo encuentra, lo deja puesto sin crearlo y programas como rofi no abren
+sed 's/^/# /' /usr/share/i18n/SUPPORTED > /etc/locale.gen
+sed -i -e "s/^# \($IDIOMA UTF-8\)/\1/" -e 's/^# \(en_US.UTF-8 UTF-8\)/\1/' /etc/locale.gen
+grep -q "^$IDIOMA UTF-8" /etc/locale.gen
 locale-gen
 echo "LANG=$IDIOMA" > /etc/default/locale
 printf 'XKBMODEL="pc105"\nXKBLAYOUT="%s"\nXKBVARIANT=""\nXKBOPTIONS=""\nBACKSPACE="guess"\n' "$TECLADO" > /etc/default/keyboard

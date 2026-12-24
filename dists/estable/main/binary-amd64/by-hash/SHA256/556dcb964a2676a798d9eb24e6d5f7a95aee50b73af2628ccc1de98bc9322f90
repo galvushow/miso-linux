@@ -1,21 +1,5 @@
 Package: miso-sistema
 Architecture: all
-Version: 0.3
-Priority: optional
-Section: metapackages
-Maintainer: MiSO Linux <miso@localhost>
-Depends: xserver-xorg-core, xserver-xorg-input-libinput, xserver-xorg-video-fbdev, xserver-xorg-video-vesa, libgl1-mesa-dri, x11-xserver-utils, xdg-user-dirs, xdg-utils, lightdm, lightdm-gtk-greeter, openbox, tint2, pcmanfm, gvfs, rofi, dunst, lxpolkit, network-manager-gnome, lxterminal, pipewire-audio, pavucontrol, pasystray, papirus-icon-theme, librsvg2-common, fonts-inter, fonts-noto-color-emoji
-Recommends: firefox-esr, firefox-esr-l10n-es-es, python3, python3-venv, python3-pip, git, curl, nano, htop, mousepad, xarchiver
-Filename: pool/miso-sistema_0.3_all.deb
-Size: 778148
-MD5sum: 05eb54e23568d87341ea9ac1b243eb4a
-SHA1: d8d9acb3383784438cfd317e2e691ec16cb188d4
-SHA256: d2528b380a8208714b3238dd40716b206b6957267a1dc5dc4667628950cf65de
-SHA512: 7b3af5a908f1fb3dc93fcd557232e562fd0c2f458a35a7ad441733867bbc89f308db37fea099587a6bbcc8254d557263e40cd4da9f630ffb88dcb55f0d963e40
-Description: Escritorio, ajustes y programas de MiSO Linux
-
-Package: miso-sistema
-Architecture: all
 Version: 0.4
 Priority: optional
 Section: metapackages
@@ -44,5 +28,22 @@ MD5sum: 65a4106dfcb8106d6625215da2568492
 SHA1: 94ee55794af4a966ab79f05c0475b372f6c62a69
 SHA256: ca1900db95d251cf8e427400383ab61c418df089e2d42a5db7aeb7ccfe1a478c
 SHA512: f9bc8638080a6b028492c32fc6cae2c996fae15345cabfe98745118405b373ef08e30e237e54bd9574e1673352f60548608cdbe23d71ca4c3305ad60a818d225
+Description: Escritorio, ajustes y programas de MiSO Linux
+
+Package: miso-sistema
+Architecture: all
+Version: 0.6
+Priority: optional
+Section: metapackages
+Maintainer: MiSO Linux <miso@localhost>
+Depends: xserver-xorg-core, xserver-xorg-input-libinput, xserver-xorg-video-fbdev, xserver-xorg-video-vesa, libgl1-mesa-dri, x11-xserver-utils, xdg-user-dirs, xdg-utils, lightdm, lightdm-gtk-greeter, openbox, tint2, pcmanfm, gvfs, rofi, dunst, gsimplecal, lxpolkit, network-manager-gnome, lxterminal, pipewire-audio, pavucontrol, pnmixer, brightnessctl, scrot, xclip, python3-gi, gir1.2-gtk-3.0, pkexec, papirus-icon-theme, librsvg2-common, fonts-inter, fonts-noto-color-emoji
+Recommends: firefox-esr, firefox-esr-l10n-es-es, python3, python3-venv, python3-pip, git, curl, nano, htop, mousepad, xarchiver, gpicview, mpv, bluez, blueman, libspa-0.2-bluetooth, cups, cups-filters, cups-pk-helper, ipp-usb, avahi-daemon, system-config-printer, printer-driver-gutenprint, printer-driver-hpcups, printer-driver-splix, printer-driver-brlaser, printer-driver-escpr, openprinting-ppds, foomatic-db-compressed-ppds, simple-scan, sane-airscan
+Conflicts: cups-browsed
+Filename: pool/miso-sistema_0.6_all.deb
+Size: 791396
+MD5sum: b7916add2799f7e92f1cbb0804100e4b
+SHA1: 142cfc429263ccc53bf8c7045d84b7f9deb60143
+SHA256: 60ecd9c27a71b7fa3e69e4eaec7f812eb7adeb4f487653a5a5cfa5b5ec16ff98
+SHA512: 9b5a04da6fc8c165660d929178490eaea28751f22741cecdaab56487b1a36cd1788fe647427161b96e9b45156989a58a5b5b1be15fcc4fb6646c176b65869b4b
 Description: Escritorio, ajustes y programas de MiSO Linux
 

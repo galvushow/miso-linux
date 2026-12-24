@@ -1,0 +1,30 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA256
+
+Acquire-By-Hash: yes
+Architectures: amd64
+Codename: estable
+Components: main
+Date: Thu, 24 Dec 2026 20:56:26 +0000
+Label: MiSO
+Origin: MiSO
+Suite: estable
+MD5Sum:
+ eb61989d39dac7f496ac54a4e07c7075             1075 main/binary-amd64/Packages
+ dc7222d5c569a02f86be1fc1d06936ea              690 main/binary-amd64/Packages.gz
+SHA1:
+ 7393ae44168fe5cc1f3980422c3697594bb0b1b3             1075 main/binary-amd64/Packages
+ 00ecc293661b41b6ec51e4451a4eb789553be535              690 main/binary-amd64/Packages.gz
+SHA256:
+ ced33581e12461d8fae51315feafdd3d7a103357d365b93b7f3694a8295ccb2d             1075 main/binary-amd64/Packages
+ 750caabc7cc2a2dc57420d66a6c6e7af322a0114860418abf964d7a5786f30e1              690 main/binary-amd64/Packages.gz
+SHA512:
+ 06a4cc6b1f5a06e49bf6af25f255742c70d0fb66c1fd43b11318446cfa4648cf0b54251d35880755dd3c44b201b1ec61b9c1f869199801907fb85471bd6cb492             1075 main/binary-amd64/Packages
+ c0971200ff0b085728fb7fdb3a29e735014a7fa7be45cdf309699771e160f2fa6c99a6829bf2ae7cd4c8ad762ac59da3a7de45087c2409ccd3c35044ab944fbc              690 main/binary-amd64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYIAB0WIQTCbvQ5vJK2v/r+sVFuSrG/gqc9ogUCay2G+gAKCRBuSrG/gqc9
+omCMAP9f2DCcEgo2wFpMuZlKnfjdmZba9BD6mt0GhMsF71CnYQD/Rmq8NfZPvcxv
+8IH+mwhEzYNROc22tnudeANqIW7MiQc=
+=avFN
+-----END PGP SIGNATURE-----

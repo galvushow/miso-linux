@@ -1,0 +1,16 @@
+Package: miso-sistema
+Architecture: all
+Version: 0.3
+Priority: optional
+Section: metapackages
+Maintainer: MiSO Linux <miso@localhost>
+Depends: xserver-xorg-core, xserver-xorg-input-libinput, xserver-xorg-video-fbdev, xserver-xorg-video-vesa, libgl1-mesa-dri, x11-xserver-utils, xdg-user-dirs, xdg-utils, lightdm, lightdm-gtk-greeter, openbox, tint2, pcmanfm, gvfs, rofi, dunst, lxpolkit, network-manager-gnome, lxterminal, pipewire-audio, pavucontrol, pasystray, papirus-icon-theme, librsvg2-common, fonts-inter, fonts-noto-color-emoji
+Recommends: firefox-esr, firefox-esr-l10n-es-es, python3, python3-venv, python3-pip, git, curl, nano, htop, mousepad, xarchiver
+Filename: pool/miso-sistema_0.3_all.deb
+Size: 778148
+MD5sum: 05eb54e23568d87341ea9ac1b243eb4a
+SHA1: d8d9acb3383784438cfd317e2e691ec16cb188d4
+SHA256: d2528b380a8208714b3238dd40716b206b6957267a1dc5dc4667628950cf65de
+SHA512: 7b3af5a908f1fb3dc93fcd557232e562fd0c2f458a35a7ad441733867bbc89f308db37fea099587a6bbcc8254d557263e40cd4da9f630ffb88dcb55f0d963e40
+Description: Escritorio, ajustes y programas de MiSO Linux
+

@@ -6,7 +6,7 @@ nueva=/run/miso/nueva; dir="${XDG_RUNTIME_DIR:-/tmp}"; id=7300; espera="${1:-180
 exec 9> "$dir/miso-avisar.lock"; flock -n 9 || exit 0
 actualizando() { ! flock -n "$dir/miso-actualizar.lock" true; }
 while :; do
-    if [ ! -s "$nueva" ] || actualizando; then sleep 20; continue; fi
+    if [ ! -s "$nueva" ] || actualizando; then sleep 20 9>&-; continue; fi
     v="$(< "$nueva")"; r="$dir/miso-avisar.$$"
     dunstify -a MiSO -i system-software-update -t 0 -r "$id" -A default,Actualizar "MiSO $v está disponible" \
         "Haz clic aquí para actualizar.

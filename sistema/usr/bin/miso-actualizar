@@ -11,13 +11,16 @@ echo "Buscando actualizaciones. Puede pedirte tu clave (al escribirla no se ve).
 sudo apt-get update -q || { echo; echo "No se pudo buscar. ¿Hay internet?"; fin 1; }
 # Si Debian esta instalando sus arreglos en ese momento, esperamos
 opciones=(-o DPkg::Lock::Timeout=300 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
-lista="$(apt-get -s full-upgrade | sed -n 's/^Inst \([^ ]*\).*/\1/p')"; echo
+# miso-sistema va nombrado: si algo choca, full-upgrade a secas lo deja atras y no avisa
+lista="$(apt-get -s full-upgrade miso-sistema | sed -n 's/^Inst \([^ ]*\).*/\1/p')"; echo
 [ -n "$lista" ] || { echo "MiSO ya está al día."; fin 0; }
 n="$(wc -l <<<"$lista")"; [ "$n" = 1 ] && echo "Hay una actualización:" || echo "Hay $n actualizaciones:"; column -c 78 <<<"$lista" 2>/dev/null || echo "$lista"; echo
 read -rp "¿Instalarlas ahora? [S/n] " r; [[ ! "$r" =~ ^[nN] ]] || exit 0
 xorg() { cat /usr/share/X11/xorg.conf.d/* 2>/dev/null | md5sum; }; antes="$(xorg)"
-sudo DEBIAN_FRONTEND=noninteractive apt-get -y "${opciones[@]}" full-upgrade || { echo; echo "Algo falló. No se ha perdido nada: vuelve a intentarlo."; fin 1; }
+sudo DEBIAN_FRONTEND=noninteractive apt-get -y "${opciones[@]}" full-upgrade miso-sistema || { echo; echo "Algo falló. No se ha perdido nada: vuelve a intentarlo."; fin 1; }
 sudo apt-get -y autoremove >/dev/null; sudo apt-get clean
+hay="$(dpkg-query -W -f '${Version}' miso-sistema)"; nueva="$(LC_ALL=C apt-cache policy miso-sistema | sed -n 's/^ *Candidate: //p')"
+[ "$hay" = "$nueva" ] || { echo; echo "MiSO sigue en la $hay: la $nueva no se pudo instalar. Mándanos una foto de esta ventana."; fin 1; }
 echo; echo "Listo: MiSO está al día."
 cambio() { grep -qE "^($1)" <<<"$lista"; }
 # La barra y los avisos se recargan solos, sin cerrar nada

@@ -26,6 +26,6 @@ hacer() { # nombre carpeta descripcion campos...
     dpkg-deb --root-owner-group -Zxz --build "$t" "$D/${n}_${VERSION}_all.deb" >/dev/null
     rm -rf "$t"
 }
-hacer miso-sistema sistema "Escritorio, ajustes y programas de $NOMBRE" "Depends: $(lista escritorio)" "Recommends: $(lista apps)" "Conflicts: cups-browsed"
+hacer miso-sistema sistema "Escritorio, ajustes y programas de $NOMBRE" "Depends: $(lista escritorio)" "Recommends: $(lista apps)"
 hacer miso-usb usb "Version USB de $NOMBRE: probar e instalar" "Depends: miso-sistema, $(lista instalador)"
 ls -lh "$D"/*.deb

@@ -1,0 +1,55 @@
+#!/bin/bash
+# Pone en marcha la barra, los avisos y los iconos de junto al reloj. Si ya estaban, los
+# vuelve a cargar sin cerrar lo que haya abierto. Con "barra", solo la barra
+dir="${XDG_RUNTIME_DIR:-/tmp}"; yo="$(id -u)"
+lanza() { setsid -f "$@" </dev/null >/dev/null 2>&1 9>&-; }
+para() { local p; for p in "$@"; do pkill -u "$yo" -x "$p"; done; for p in {1..20}; do pgrep -u "$yo" -x "$(IFS='|'; echo "$*")" >/dev/null || return 0; sleep 0.1; done; }
+
+# La barra es la de MiSO mas los programas que cada uno ancla (~/.config/miso/barra, un
+# .desktop por linea). Asi las mejoras de la barra llegan sin perder lo anclado
+c="$dir/miso-tint2rc"
+arma() {
+    local base=/usr/share/miso/tint2rc fijos="$HOME/.config/miso/barra" l f d
+    if [ -e "$HOME/.config/tint2/tint2rc" ]; then c="$HOME/.config/tint2/tint2rc"
+    elif [ ! -e "$fijos" ]; then cp "$base" "$c"
+    else
+        while IFS= read -r l; do
+            case "$l" in
+                "launcher_item_app = "*miso-menu.desktop) echo "$l"
+                    while IFS= read -r f; do
+                        for d in "$HOME/.local/share" /usr/local/share /usr/share; do
+                            [ ! -f "$d/applications/$f" ] || { echo "launcher_item_app = $d/applications/$f"; break; }
+                        done
+                    done < "$fijos" ;;
+                "launcher_item_app = "*) ;;
+                *) echo "$l" ;;
+            esac
+        done < "$base" > "$c"
+    fi
+}
+arma
+if [ "${1:-}" = barra ]; then
+    # Con esta senal tint2 se recarga sin soltar los iconos de junto al reloj
+    ! pkill -USR1 -u "$yo" -fx "tint2 -c $c" || { sleep 1; exit 0; }
+    para tint2; lanza tint2 -c "$c"; sleep 1
+else
+    # Las teclas viven en la carpeta de cada usuario. Si son las que traia un MiSO anterior,
+    # sin tocar, se ponen las nuevas. Al cambiar rc.xml, agregar aqui la huella del que habia
+    rc="$HOME/.config/openbox/rc.xml"
+    case "$(md5sum < "$rc" 2>/dev/null)" in
+        cd30bae9c2610cf0a9d0f04e7438f9c9*|e4343271d77994dbdcd48fb9a4fd856f*) cp /etc/skel/.config/openbox/rc.xml "$rc" && openbox --reconfigure ;;
+    esac
+    para tint2 dunst miso-avisar; lanza tint2 -c "$c"
+    if [ -e "$HOME/.config/dunst/dunstrc" ]; then lanza dunst; else lanza dunst -conf /usr/share/miso/dunstrc; fi
+    lanza miso-avisar
+fi
+# Los iconos de junto al reloj viven dentro de la barra: sin ellos no vuelven solos
+para nm-applet pnmixer blueman-applet; pkill -u "$yo" -f '^/usr/bin/python3 /usr/bin/blueman-'
+lanza nm-applet
+# Volumen: clic, la barra; clic del medio, silencio
+if [ ! -e "$HOME/.config/pnmixer/config" ]; then
+    mkdir -p "$HOME/.config/pnmixer"; cp /usr/share/miso/pnmixer "$HOME/.config/pnmixer/config"
+fi
+lanza pnmixer
+# Bluetooth: solo si el computador tiene, que gasta memoria. Al encender tarda en aparecer
+lanza sh -c 'for i in 1 2 3; do for b in /sys/class/bluetooth/hci*; do [ ! -e "$b" ] || exec blueman-applet; done; sleep 3; done'

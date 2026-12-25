@@ -7,7 +7,7 @@ grub-script-check "$RAIZ/config/arranque.cfg"
 python3 - "$RAIZ" <<'PY'
 import pathlib, sys, xml.dom.minidom
 r = pathlib.Path(sys.argv[1]); compile((r / "scripts/fondo.py").read_text(), "fondo.py", "exec")
-for f in ("bin/miso-tienda", "libexec/miso-tienda-apt"): compile((r / "sistema/usr" / f).read_text(), f, "exec")
+for f in ("bin/miso-barra", "bin/miso-tienda", "libexec/miso-tienda-apt"): compile((r / "sistema/usr" / f).read_text(), f, "exec")
 import json; t = json.loads((r / "sistema/usr/share/miso/tienda.json").read_text())
 assert len({p["id"] for p in t["programas"]}) == len(t["programas"]) and {p["cat"] for p in t["programas"]} == set(t["categorias"]), "tienda.json"
 try:

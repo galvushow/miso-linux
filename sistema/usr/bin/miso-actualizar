@@ -15,9 +15,20 @@ lista="$(apt-get -s full-upgrade | sed -n 's/^Inst \([^ ]*\).*/\1/p')"; echo
 [ -n "$lista" ] || { echo "MiSO ya está al día."; fin 0; }
 n="$(wc -l <<<"$lista")"; [ "$n" = 1 ] && echo "Hay una actualización:" || echo "Hay $n actualizaciones:"; column -c 78 <<<"$lista" 2>/dev/null || echo "$lista"; echo
 read -rp "¿Instalarlas ahora? [S/n] " r; [[ ! "$r" =~ ^[nN] ]] || exit 0
+xorg() { cat /usr/share/X11/xorg.conf.d/* 2>/dev/null | md5sum; }; antes="$(xorg)"
 sudo DEBIAN_FRONTEND=noninteractive apt-get -y "${opciones[@]}" full-upgrade || { echo; echo "Algo falló. No se ha perdido nada: vuelve a intentarlo."; fin 1; }
 sudo apt-get -y autoremove >/dev/null; sudo apt-get clean
 echo; echo "Listo: MiSO está al día."
+cambio() { grep -qE "^($1)" <<<"$lista"; }
+# La barra y los avisos se recargan solos, sin cerrar nada
+! cambio 'miso-sistema$|tint2$|dunst$|pnmixer$|network-manager-gnome$|blueman$' || miso-recargar
 nuevo="$(ls /boot/vmlinuz-* | sort -V | tail -1)"
-if [ "$nuevo" != "/boot/vmlinuz-$(uname -r)" ] || grep -qx miso-sistema <<<"$lista"; then echo "Reinicia el computador para terminar."; fi
+if [ "$nuevo" != "/boot/vmlinuz-$(uname -r)" ] || [ -e /run/reboot-required ] || cambio 'linux-image|systemd$|dbus$|libc6$|firmware-|.*-microcode$'; then
+    echo "Falta un paso: reinicia el computador cuando puedas."
+elif [ "$(xorg)" != "$antes" ] || cambio 'xserver-|libinput|openbox$|lightdm$|libgl1-mesa|mesa-|libgtk-3-0'; then
+    echo "Falta un paso: cierra la sesión y vuelve a entrar cuando puedas."
+else
+    echo "No hace falta reiniciar: ya puedes seguir."
+fi
+! { cambio firefox && pgrep -u "$(id -u)" firefox >/dev/null; } || echo "Cierra Firefox y vuelve a abrirlo para usar el nuevo."
 fin 0

@@ -118,6 +118,8 @@ Probado en QEMU el 24-dic-2026:
       panel tactil (en QEMU, con un panel simulado)
 - [x] Tienda de MiSO, capturas de pantalla, fotos y calendario que se cierra solo
       (en QEMU)
+- [x] Barra con clic derecho (anclar, quitar, mover, cerrar) y actualizar sin reiniciar
+      (en QEMU)
 - [ ] Brillo, Bluetooth, imprimir y escanear: faltan en un PC real, QEMU no los tiene
 - [ ] Arranque seguro (Secure Boot): hay que desactivarlo en PCs modernos
 - [ ] Asistente de IA y apps propias, con ideas de Mi SO
@@ -127,6 +129,12 @@ Probado en QEMU el 24-dic-2026:
 El catalogo es `sistema/usr/share/miso/tienda.json`: para agregar un programa basta con
 otra entrada. La ventana (`miso-tienda`) no es administradora; instala y quita
 `miso-tienda-apt`, que solo acepta programas del catalogo.
+
+## Barra
+
+Lo que cada usuario ancla esta en `~/.config/miso/barra`, y `miso-recargar` arma con eso la
+barra a partir de `sistema/usr/share/miso/tint2rc`. `miso-actualizar` llama a `miso-recargar`
+al terminar. Si cambia `rc.xml`, hay que agregar en `miso-recargar` la huella del anterior.
 
 ## Notas
 

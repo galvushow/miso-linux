@@ -1,25 +1,9 @@
 # Si el idioma configurado no existe, el menu no abre: mejor en ingles que sin menu
 if [ -n "$(locale 2>&1 >/dev/null)" ]; then export LC_ALL=C.UTF-8; fi
-# Las teclas viven en la carpeta de cada usuario. Si son las que traia un MiSO anterior,
-# sin tocar, se ponen las nuevas. Al cambiar rc.xml, agregar aqui la huella del que habia
-rc="$HOME/.config/openbox/rc.xml"
-case "$(md5sum < "$rc" 2>/dev/null)" in
-    cd30bae9c2610cf0a9d0f04e7438f9c9*) cp /etc/skel/.config/openbox/rc.xml "$rc" && openbox --reconfigure ;;
-esac
 # Lo que arranca con el escritorio
 xdg-user-dirs-update
 pcmanfm --desktop --profile default &
-if [ -e "$HOME/.config/tint2/tint2rc" ]; then tint2 & else tint2 -c /usr/share/miso/tint2rc & fi
-nm-applet &
-# Volumen: clic, la barra; clic del medio, silencio
-if [ ! -e "$HOME/.config/pnmixer/config" ]; then
-    mkdir -p "$HOME/.config/pnmixer"; cp /usr/share/miso/pnmixer "$HOME/.config/pnmixer/config"
-fi
-pnmixer &
 lxpolkit &
-# Bluetooth: solo si el computador tiene, que gasta memoria
-(sleep 6; for b in /sys/class/bluetooth/hci*; do [ ! -e "$b" ] || exec blueman-applet; done) >/dev/null 2>&1 &
-if [ -e "$HOME/.config/dunst/dunstrc" ]; then dunst & else dunst -conf /usr/share/miso/dunstrc & fi
-miso-avisar &
+miso-recargar &
 # Solo existe en la version USB
 if command -v miso-bienvenida >/dev/null; then (sleep 4; miso-bienvenida) & fi

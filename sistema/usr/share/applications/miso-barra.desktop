@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Anclar un programa a la barra
+Comment=Dejar un programa a mano en la barra de abajo
+Exec=miso-barra agregar
+Icon=emblem-favorite
+Categories=Settings;
+Keywords=barra;anclar;fijar;panel;acceso;

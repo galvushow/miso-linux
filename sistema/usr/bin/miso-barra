@@ -1,0 +1,120 @@
+#!/usr/bin/python3
+"""Clic derecho en la barra: anclar, quitar, mover y cerrar programas.
+miso-barra menu      segun lo que haya debajo del raton (lo llama openbox)
+miso-barra agregar   escoger un programa y anclarlo"""
+import os, subprocess, sys
+from Xlib import X, display, protocol, error
+D = display.Display(); R = D.screen().root; P = R.query_pointer()  # antes de cargar lo demas: el raton se mueve
+import gi
+gi.require_version("Gtk", "3.0"); gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, Gio, GLib, Gtk
+
+LISTA = os.path.expanduser("~/.config/miso/barra"); PROPIA = os.path.expanduser("~/.config/tint2/tint2rc")
+BASE = "/usr/share/miso/tint2rc"; MENU = "miso-menu.desktop"
+# Donde caen los iconos anclados, segun panel_padding, launcher_padding y launcher_icon_size de tint2rc
+IZQ, PASO = 8, 38
+CSS = b"""menu { background-color: #131b2a; border: 1px solid #2f6fb0; padding: 5px; }
+menuitem { padding: 7px 14px; color: #d5deeb; border-radius: 5px; }
+menuitem:hover { background-color: #2f6fb0; color: #ffffff; }
+menuitem:disabled { color: #8593ab; }
+separator { background-color: #24324d; margin: 4px 0; }"""
+
+def anclados():
+    try: l = open(LISTA, encoding="utf-8").read().split("\n")
+    except FileNotFoundError: l = [os.path.basename(x) for x in open(BASE, encoding="utf-8").read().split("\n") if x.startswith("launcher_item_app")]
+    return [x.strip() for x in l if x.strip() and x.strip() != MENU]
+
+def app(ident):
+    try: return Gio.DesktopAppInfo.new(ident)
+    except TypeError: return None
+
+def guarda(l):
+    os.makedirs(os.path.dirname(LISTA), exist_ok=True); t = LISTA + ".nuevo"
+    with open(t, "w", encoding="utf-8") as f: f.write("".join(x + "\n" for x in l))
+    os.replace(t, LISTA); subprocess.run(["miso-recargar", "barra"])
+
+def propiedad(v, nombre):
+    try: p = v.get_full_property(D.intern_atom(nombre), X.AnyPropertyType)
+    except error.XError: return []
+    return list(p.value) if p else []
+
+def ventanas():
+    r = []
+    for i in propiedad(R, "_NET_CLIENT_LIST"):
+        v = D.create_resource_object("window", i)
+        try: c = v.get_wm_class()
+        except error.XError: continue
+        if c: r.append((v, {x.lower() for x in c}))
+    return r
+
+def nombres(a):
+    """Como se puede llamar la ventana de un programa"""
+    i = a.get_id().removesuffix(".desktop").lower()
+    return {x for x in ((a.get_startup_wm_class() or "").lower(), i, i.split(".")[-1], os.path.basename(a.get_executable() or "").lower()) if x} - {"sh", "env", "pkexec", "python3"}
+
+def de_clase(clases):
+    """El programa de una ventana. Mejor si coincide lo que el mismo declara"""
+    todas = [a for a in Gio.AppInfo.get_all() if isinstance(a, Gio.DesktopAppInfo) and a.should_show() and nombres(a) & clases]
+    return min(todas, key=lambda a: ((a.get_startup_wm_class() or "").lower() not in clases, a.get_id().removesuffix(".desktop").lower() not in clases, a.get_id()), default=None)
+
+def cierra(vs):
+    for v in vs:
+        R.send_event(protocol.event.ClientMessage(window=v, client_type=D.intern_atom("_NET_CLOSE_WINDOW"), data=(32, [X.CurrentTime, 2, 0, 0, 0])), event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask)
+    D.sync()
+
+def agrega():
+    ya = anclados()
+    a = sorted((x for x in Gio.AppInfo.get_all() if x.should_show() and x.get_id() not in ya), key=lambda x: x.get_display_name().lower())
+    def icono(x): i = x.get_icon(); return i.to_string() if i else "application-x-executable"
+    r = subprocess.run(["rofi", "-dmenu", "-i", "-p", "Anclar", "-no-custom", "-format", "i"], input="\n".join(f"{x.get_display_name()}\0icon\x1f{icono(x)}" for x in a), capture_output=True, text=True)
+    if r.returncode == 0 and r.stdout.strip(): guarda(ya + [a[int(r.stdout)].get_id()])
+
+def menu():
+    ya, m, vs = anclados(), Gtk.Menu(), ventanas()
+    def pon(texto, que=None):
+        i = Gtk.MenuItem(label=texto); i.set_sensitive(que is not None); m.append(i)
+        # Primero se cierra el menu, y luego se hace
+        if que: i.connect("activate", lambda _: (GLib.timeout_add(80, lambda: (que(), Gtk.main_quit())[1]), hecho.append(1)))
+    def raya(): m.append(Gtk.SeparatorMenuItem())
+    hecho = []; x = P.root_x; visibles = [i for i in ya if app(i)]
+    n = (x - IZQ) // PASO; tarea = None
+    for v, c in vs:
+        g = propiedad(v, "_NET_WM_ICON_GEOMETRY")
+        if len(g) == 4 and g[0] <= x < g[0] + g[2]: tarea = (v, c)
+    propia = os.path.exists(PROPIA)
+    def cerrar(suyas):
+        if suyas: pon("Cerrar" if len(suyas) == 1 else f"Cerrar las {len(suyas)} ventanas", lambda: cierra(suyas))
+    if tarea:
+        a = de_clase(tarea[1]); ident = a.get_id() if a else None
+        if not propia:
+            if ident in ya: pon("Quitar de la barra", lambda: guarda([i for i in ya if i != ident]))
+            elif ident: pon(f"Anclar {a.get_display_name()} a la barra", lambda: guarda(ya + [ident]))
+            else: pon("Este programa no se puede anclar")
+            raya()
+        todas = [v for v, c in vs if c & tarea[1]]
+        pon("Cerrar", lambda: cierra([tarea[0]]))
+        if len(todas) > 1: pon(f"Cerrar las {len(todas)} ventanas", lambda: cierra(todas))
+    elif not propia and 1 <= n <= len(visibles):
+        ident = visibles[n - 1]; k = ya.index(ident); a = app(ident)
+        def mueve(d):
+            l = [i for i in ya if i != ident]; l.insert(k + d, ident); guarda(l)
+        pon("Abrir otra ventana" if [1 for _, c in vs if c & nombres(a)] else "Abrir", lambda: a.launch([], None)); raya()
+        if k > 0: pon("Mover a la izquierda", lambda: mueve(-1))
+        if k < len(ya) - 1: pon("Mover a la derecha", lambda: mueve(1))
+        pon("Quitar de la barra", lambda: guarda([i for i in ya if i != ident]))
+        suyas = [v for v, c in vs if c & nombres(a)]
+        if suyas: raya(); cerrar(suyas)
+    else:
+        pon("Usas una barra propia (~/.config/tint2)") if propia else pon("Anclar un programa...", agrega)
+    m.connect("deactivate", lambda _: GLib.timeout_add(300, lambda: None if hecho else Gtk.main_quit()))
+    m.show_all(); r = Gdk.Rectangle(); r.x, r.y, r.width, r.height = x, Gdk.Screen.get_default().get_height() - 44, 1, 1
+    m.popup_at_rect(Gdk.get_default_root_window(), r, Gdk.Gravity.NORTH_WEST, Gdk.Gravity.SOUTH_WEST, None)
+    Gtk.main()
+
+if __name__ == "__main__":
+    e = Gtk.CssProvider(); e.load_from_data(CSS)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), e, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    orden = sys.argv[1:] or ["menu"]
+    if orden == ["menu"]: menu()
+    elif orden == ["agregar"]: agrega()
+    else: sys.exit(__doc__)

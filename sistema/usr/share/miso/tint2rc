@@ -16,7 +16,8 @@ panel_background_id = 1
 panel_padding = 8 5 8
 panel_layer = top
 strut_policy = follow_size
-wm_menu = 0
+# El clic derecho lo recibe openbox, que abre miso-barra
+wm_menu = 1
 
 launcher_padding = 4 2 8
 launcher_icon_size = 30
@@ -40,6 +41,7 @@ task_active_background_id = 2
 task_urgent_background_id = 3
 mouse_left = toggle_iconify
 mouse_middle = close
+mouse_right = none
 
 # Boton que solo aparece cuando hay una version nueva de MiSO
 execp = new

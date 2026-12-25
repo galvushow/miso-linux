@@ -2,19 +2,19 @@ Acquire-By-Hash: yes
 Architectures: amd64
 Codename: estable
 Components: main
-Date: Thu, 24 Dec 2026 23:54:38 +0000
+Date: Fri, 25 Dec 2026 00:40:31 +0000
 Label: MiSO
 Origin: MiSO
 Suite: estable
 MD5Sum:
- 0d1a2c9ae7e105a46416db7553c65c5c             3662 main/binary-amd64/Packages
- 886c6e67338d7652cf1843c1aef3fc7a             1323 main/binary-amd64/Packages.gz
+ 14aa30d2d70b1b26cdab995b4d08254f             4079 main/binary-amd64/Packages
+ cd0d423ab9fd9d863a03228667588d7a             1327 main/binary-amd64/Packages.gz
 SHA1:
- 92bb84d8d3687109c1183b4fbf05b5758eff3278             3662 main/binary-amd64/Packages
- aa9ecf58b343581f7091d30252fbbd3e30c9946d             1323 main/binary-amd64/Packages.gz
+ 884ee09063bf91b8060dc379b187b499d8abe583             4079 main/binary-amd64/Packages
+ 17e2dc91685b230a7e395d092d06466eaa531984             1327 main/binary-amd64/Packages.gz
 SHA256:
- 556dcb964a2676a798d9eb24e6d5f7a95aee50b73af2628ccc1de98bc9322f90             3662 main/binary-amd64/Packages
- 22abe389a541dfaecb50d78732322ae1f3d700763649df16050655b2abe23358             1323 main/binary-amd64/Packages.gz
+ 94a85caf76e76ef817570b90ea9bb921d654769ad5f1d317fe07403f3af26c76             4079 main/binary-amd64/Packages
+ 5215ea6a58e7ecafbae23083f5b29261f9e5d65b6e0bdd94ae9d0d82f1a92375             1327 main/binary-amd64/Packages.gz
 SHA512:
- 70202ce2a0e4dd41ce0eaf3a114a44fa9d9e8a84756f657bf6f2b6ad9e8d8517b7b0ef843e0283035e1d58bba5542e9094811d10978783e8c63e364913527a10             3662 main/binary-amd64/Packages
- e6220693c86ef53f650d736260f1ca3bffea58757d4820285c1367fc22c9572cd9608903c2faf515519d216c04fec5f69575747c8fe61e4df70f944451cdfd48             1323 main/binary-amd64/Packages.gz
+ 53ac0eb81a7a9eb7e5d5f8df0cc50df5e759e2390b5ad5cc896248066020fad6d55227948620f72709ae0247a5bda529259a1fcb10868313ef917d4960458915             4079 main/binary-amd64/Packages
+ 60b57f9f19a400e2e46d7c9c3762b590cfd6700cb33ea54019d1324cf4a3184118ab9106f45af45fea1e1ea1c720077bc0e02548af3ba3d8cfd9df8176ecada1             1327 main/binary-amd64/Packages.gz
